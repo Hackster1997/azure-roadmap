@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Azure Cloud Transition Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #080E1A;
+    --bg2: #111827;
+    --bg3: #0C1322;
+    --border: #1F2937;
+    --border2: #1E3A5F;
+    --text: #F9FAFB;
+    --text2: #D1D5DB;
+    --text3: #9CA3AF;
+    --text4: #6B7280;
+    --blue: #38BDF8;
+    --green: #4ADE80;
+    --orange: #FB923C;
+    --purple: #A78BFA;
+    --blue-bg: #0F2E4A;
+    --green-bg: #0F2E1E;
+    --orange-bg: #2E1A0F;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0D1B2A 0%, #0F2E4A 60%, #0F1E3A 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 28px 20px 24px;
+  }
+  .header-inner { max-width: 680px; margin: 0 auto; }
+  .header-badge {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .badge-label {
+    font-size: 11px; color: var(--blue); font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .badge-dot { font-size: 10px; color: #374151; font-family: 'IBM Plex Mono', monospace; }
+  .badge-weeks { font-size: 11px; color: var(--text4); font-family: 'IBM Plex Mono', monospace; }
+  .header h1 { font-size: 22px; font-weight: 800; line-height: 1.3; margin-bottom: 4px; }
+  .header h1 span { color: var(--blue); }
+  .header-sub { font-size: 12px; color: var(--text3); margin-bottom: 20px; }
+
+  /* PROGRESS BOX */
+  .progress-box {
+    background: rgba(0,0,0,.3); border-radius: 10px; padding: 14px 16px;
+  }
+  .progress-row {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .progress-label { font-size: 12px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+  .progress-pct {
+    font-size: 16px; font-weight: 800; color: var(--blue);
+    font-family: 'IBM Plex Mono', monospace; transition: color .3s;
+  }
+  .progress-pct.done { color: #6EE7B7; }
+  .progress-bar-track {
+    height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--blue), #818CF8);
+    border-radius: 3px; transition: width .4s ease;
+  }
+  .progress-bar-fill.done { background: #6EE7B7; }
+  .progress-legend {
+    display: flex; gap: 20px; margin-top: 10px; flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+  }
+  .legend-text { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+
+  /* NAV */
+  .nav {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .nav-inner { max-width: 680px; margin: 0 auto; display: flex; }
+  .nav-btn {
+    padding: 14px 18px; background: transparent; border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text4); cursor: pointer; font-size: 13px; font-weight: 600;
+    font-family: 'IBM Plex Sans', sans-serif; transition: color .2s, border-color .2s;
+  }
+  .nav-btn.active { color: var(--text); border-bottom-color: var(--blue); }
+
+  /* MAIN */
+  .main { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* LEGEND ROW */
+  .section-legend {
+    display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .section-legend-item { display: flex; align-items: center; gap: 6px; }
+  .section-legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+  .section-legend-text { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+
+  /* WEEK CARD */
+  .week-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .week-card.open { border-color: #374151; }
+  .week-header {
+    padding: 18px 20px; cursor: pointer;
+    display: flex; align-items: center; gap: 16px;
+    user-select: none;
+  }
+  .week-badge {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: #1E3A5F;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 14px; font-weight: 800;
+    color: var(--blue); font-family: 'IBM Plex Mono', monospace;
+    transition: background .3s, color .3s;
+  }
+  .week-badge.done { background: #065F46; color: #6EE7B7; }
+  .week-header-info { flex: 1; min-width: 0; }
+  .week-title {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    margin-bottom: 6px; line-height: 1.3;
+  }
+  .week-mini-progress { display: flex; align-items: center; gap: 10px; }
+  .week-bar-track {
+    flex: 1; height: 4px; background: var(--border);
+    border-radius: 2px; max-width: 160px; overflow: hidden;
+  }
+  .week-bar-fill {
+    height: 100%; background: var(--blue);
+    border-radius: 2px; transition: width .3s;
+  }
+  .week-bar-fill.done { background: #6EE7B7; }
+  .week-count { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+  .week-chevron {
+    color: var(--text4); font-size: 20px; line-height: 1;
+    transition: transform .2s; flex-shrink: 0;
+  }
+  .week-card.open .week-chevron { transform: rotate(90deg); }
+
+  /* WEEK BODY */
+  .week-body { display: none; padding: 0 20px 20px; }
+  .week-card.open .week-body { display: block; }
+
+  .week-theme {
+    background: var(--bg3); border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 16px;
+    border-left: 3px solid var(--blue);
+    font-size: 13px; color: #93C5FD; font-style: italic; line-height: 1.5;
+  }
+
+  /* SECTION */
+  .section { border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .section.topics { background: var(--blue-bg); }
+  .section.handson { background: var(--green-bg); }
+  .section.interview { background: var(--orange-bg); }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .section-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; font-family: 'IBM Plex Mono', monospace;
+  }
+  .section.topics .section-tag { color: var(--blue); }
+  .section.handson .section-tag { color: var(--green); }
+  .section.interview .section-tag { color: var(--orange); }
+  .section-count {
+    font-size: 11px; font-family: 'IBM Plex Mono', monospace;
+  }
+  .section.topics .section-count { color: var(--blue); }
+  .section.handson .section-count { color: var(--green); }
+  .section.interview .section-count { color: var(--orange); }
+
+  /* CHECK ITEM */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 12px; border-radius: 8px;
+    cursor: pointer; margin-bottom: 2px;
+    transition: background .15s;
+  }
+  .check-item:hover { background: rgba(255,255,255,.04); }
+  .check-item.checked { background: rgba(255,255,255,.04); }
+  .checkbox {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 2px solid #4A5568; background: transparent;
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .section.topics .check-item.checked .checkbox { background: var(--blue); border-color: var(--blue); }
+  .section.handson .check-item.checked .checkbox { background: var(--green); border-color: var(--green); }
+  .section.interview .check-item.checked .checkbox { background: var(--orange); border-color: var(--orange); }
+  .checkbox svg { display: none; }
+  .check-item.checked .checkbox svg { display: block; }
+  .check-label {
+    font-size: 13.5px; color: var(--text2); line-height: 1.5;
+    transition: color .15s;
+  }
+  .check-item.checked .check-label { color: var(--text3); text-decoration: line-through; }
+
+  /* RESOURCES */
+  .resources-box {
+    background: #0D1117; border-radius: 10px; padding: 16px;
+  }
+  .resources-tag {
+    font-size: 11px; font-weight: 700; color: var(--purple);
+    letter-spacing: .08em; text-transform: uppercase;
+    font-family: 'IBM Plex Mono', monospace; margin-bottom: 10px;
+  }
+  .resource-link {
+    display: flex; align-items: center; gap: 8px;
+    color: #93C5FD; text-decoration: none; font-size: 13px;
+    padding: 6px 0; font-family: 'IBM Plex Sans', sans-serif;
+    transition: color .15s;
+  }
+  .resource-link:hover { color: var(--blue); }
+
+  /* STRATEGY */
+  .strategy-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; margin-bottom: 20px; overflow: hidden;
+  }
+  .strategy-header { padding: 16px 20px 0; border-bottom: 1px solid var(--border); }
+  .strategy-title {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    margin-bottom: 12px;
+  }
+  .tab-row { display: flex; }
+  .tab-btn {
+    padding: 8px 14px; background: transparent; border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text4); cursor: pointer; font-size: 12px;
+    font-weight: 600; font-family: 'IBM Plex Sans', sans-serif;
+    letter-spacing: .02em; transition: color .2s, border-color .2s;
+  }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .strategy-body { padding: 16px 20px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Jobs */
+  .job-item {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .job-arrow { color: var(--blue); font-size: 14px; }
+  .job-text { font-size: 13.5px; color: var(--text2); }
+
+  /* Positioning */
+  .tip-card {
+    background: var(--bg3); border-radius: 8px; padding: 12px;
+    border-left: 3px solid var(--purple); margin-bottom: 12px;
+  }
+  .tip-label {
+    font-size: 11px; font-weight: 700; color: var(--purple);
+    font-family: 'IBM Plex Mono', monospace; margin-bottom: 4px;
+  }
+  .tip-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* Expectations */
+  .expect-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .expect-item:last-child { border-bottom: none; }
+  .expect-bang { color: var(--orange); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .expect-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 20px;
+    color: #374151; font-size: 12px; font-family: 'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 18px; }
+    .week-title { font-size: 14px; }
+    .progress-legend { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge">
+      <span class="badge-label">Azure Cloud Transition</span>
+      <span class="badge-dot">·</span>
+      <span class="badge-weeks">8 Weeks</span>
+    </div>
+    <h1>VMware &amp; Windows Admin<br><span>→ Azure Infrastructure Role</span></h1>
+    <div class="header-sub">20 hrs/week · AZ-104 Focused · Interview-Ready by Week 8</div>
+
+    <div class="progress-box">
+      <div class="progress-row">
+        <span class="progress-label">Overall Progress</span>
+        <span class="progress-pct" id="overall-pct">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="overall-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--blue)"></div>
+          <span class="legend-text" id="leg-topics">Topics 0/0</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--green)"></div>
+          <span class="legend-text" id="leg-handson">Hands-On 0/0</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--orange)"></div>
+          <span class="legend-text" id="leg-interview">Interview 0/0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showView('roadmap', this)">📅 Weekly Roadmap</button>
+    <button class="nav-btn" onclick="showView('strategy', this)">🎯 Career Strategy</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ROADMAP VIEW -->
+  <div class="view active" id="view-roadmap">
+    <div class="section-legend">
+      <div class="section-legend-item">
+        <div class="section-legend-dot" style="background:var(--blue)"></div>
+        <span class="section-legend-text">Topics to Learn</span>
+      </div>
+      <div class="section-legend-item">
+        <div class="section-legend-dot" style="background:var(--green)"></div>
+        <span class="section-legend-text">Hands-On Labs</span>
+      </div>
+      <div class="section-legend-item">
+        <div class="section-legend-dot" style="background:var(--orange)"></div>
+        <span class="section-legend-text">Interview Prep</span>
+      </div>
+    </div>
+    <div id="weeks-container"></div>
+    <div class="footer" id="footer-text">Progress auto-saved · 0/0 items complete</div>
+  </div>
+
+  <!-- STRATEGY VIEW -->
+  <div class="view" id="view-strategy">
+    <div class="strategy-card">
+      <div class="strategy-header">
+        <div class="strategy-title">🎯 Career Strategy</div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="showTab('jobs', this)">Job Targets</button>
+          <button class="tab-btn" onclick="showTab('positioning', this)">How to Position</button>
+          <button class="tab-btn" onclick="showTab('expectations', this)">Real Expectations</button>
+        </div>
+      </div>
+      <div class="strategy-body">
+
+        <div class="tab-panel active" id="tab-jobs">
+          <div class="job-item"><span class="job-arrow">→</span><span class="job-text">Azure Infrastructure Administrator</span></div>
+          <div class="job-item"><span class="job-arrow">→</span><span class="job-text">Cloud Systems Administrator</span></div>
+          <div class="job-item"><span class="job-arrow">→</span><span class="job-text">Azure Virtual Desktop (AVD) Administrator</span></div>
+          <div class="job-item"><span class="job-arrow">→</span><span class="job-text">Cloud Migration Engineer (Jr/Mid)</span></div>
+          <div class="job-item"><span class="job-arrow">→</span><span class="job-text">Hybrid Cloud Administrator</span></div>
+          <div class="job-item"><span class="job-arrow">→</span><span class="job-text">IT Infrastructure Engineer (Azure-focused)</span></div>
+        </div>
+
+        <div class="tab-panel" id="tab-positioning">
+          <div class="tip-card">
+            <div class="tip-label">Frame VMware → Azure</div>
+            <div class="tip-text">VMware vSphere ≈ Azure IaaS. You've managed hypervisors, VMs, snapshots, HA clusters — Azure just wraps this in a portal and APIs. Same thinking, new tooling.</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-label">Windows Admin is Gold</div>
+            <div class="tip-text">Azure is deeply Windows-native. AD, GPO, WSUS, RDS knowledge maps directly to Azure AD, Intune, AVD, and Update Management.</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-label">Enterprise Scale Experience</div>
+            <div class="tip-text">7 years of production support, change management, and incident response is rare in pure cloud candidates. Market this hard.</div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-label">Why Cloud? Answer</div>
+            <div class="tip-text">"I've spent 7 years building deep infrastructure roots. Cloud isn't a reinvention — it's a natural evolution. I want to operate at scale with modern tooling while my infrastructure instincts give me an edge pure cloud folks don't have."</div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-expectations">
+          <div class="expect-item"><span class="expect-bang">!</span><span class="expect-text">You will NOT become an Azure expert in 2 months. You WILL become interview-competitive.</span></div>
+          <div class="expect-item"><span class="expect-bang">!</span><span class="expect-text">AZ-104 certification is the key target — it's recognized as the baseline for Azure Admin roles.</span></div>
+          <div class="expect-item"><span class="expect-bang">!</span><span class="expect-text">Most hiring managers for infra roles care about your thinking process and troubleshooting instinct, not cloud trivia.</span></div>
+          <div class="expect-item"><span class="expect-bang">!</span><span class="expect-text">At 20 hrs/week, you can realistically cover 80% of AZ-104 scope + hands-on labs by Week 8.</span></div>
+          <div class="expect-item"><span class="expect-bang">!</span><span class="expect-text">Don't apply for DevOps or Kubernetes roles yet — target infra/admin/hybrid roles first.</span></div>
+          <div class="expect-item"><span class="expect-bang">!</span><span class="expect-text">Expect 2–4 months of active job search after the roadmap ends. That's normal.</span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'azure-roadmap-v1';
+
+const weeks = [
+  {
+    week: 1,
+    title: "Azure Foundations & The Cloud Mindset",
+    theme: "Build your mental model of Azure — map everything to VMware/Windows equivalents.",
+    topics: [
+      { id: "w1-t1", text: "Azure global infrastructure: Regions, Availability Zones, Resource Groups" },
+      { id: "w1-t2", text: "Azure Portal, Cloud Shell, and subscription model" },
+      { id: "w1-t3", text: "Azure Resource Manager (ARM) — the control plane (like vCenter for Azure)" },
+      { id: "w1-t4", text: "Core services overview: Compute, Storage, Networking, Identity" },
+      { id: "w1-t5", text: "VMware → Azure mapping: ESXi → Azure Compute, vSAN → Managed Disks, NSX → VNet" },
+      { id: "w1-t6", text: "Azure pricing model basics — pay-as-you-go vs reserved instances" },
+    ],
+    handson: [
+      { id: "w1-h1", text: "Create a free Azure account (azure.microsoft.com/free)" },
+      { id: "w1-h2", text: "Explore the Azure Portal — navigate Resource Groups, Subscriptions, Cost Management" },
+      { id: "w1-h3", text: "Deploy your first Windows VM in Azure (B1s size — free tier eligible)" },
+      { id: "w1-h4", text: "RDP into the VM, install IIS, and verify it's accessible" },
+      { id: "w1-h5", text: "Practice using Azure Cloud Shell (Bash and PowerShell modes)" },
+    ],
+    interview: [
+      { id: "w1-i1", text: "\"What is a Resource Group and why does it matter?\" — Practice answering" },
+      { id: "w1-i2", text: "\"What's the difference between a Region and an Availability Zone?\"" },
+      { id: "w1-i3", text: "\"How does Azure compare to your VMware experience?\" — Draft your answer" },
+    ],
+    resources: [
+      { label: "MS Learn: Azure Fundamentals (AZ-900 path)", url: "https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/" },
+      { label: "YouTube: John Savill — Azure Master Class", url: "https://www.youtube.com/watch?v=M988_fsOSWo" },
+      { label: "YouTube: FreeCodeCamp AZ-900 Full Course", url: "https://www.youtube.com/watch?v=NKEFWyqJ5XA" },
+    ],
+  },
+  {
+    week: 2,
+    title: "Azure Networking — Your NSX/vSwitch Knowledge Transfers Here",
+    theme: "Networking is where infra admins shine. Your switching/routing instincts directly apply.",
+    topics: [
+      { id: "w2-t1", text: "Virtual Networks (VNet) — subnets, address spaces, CIDR planning" },
+      { id: "w2-t2", text: "Network Security Groups (NSG) — stateful firewall rules (like vSphere DFW)" },
+      { id: "w2-t3", text: "Azure Load Balancer vs Application Gateway — when to use which" },
+      { id: "w2-t4", text: "VNet Peering — connecting VNets (like cross-datacenter routing)" },
+      { id: "w2-t5", text: "Azure DNS — private and public zones" },
+      { id: "w2-t6", text: "VPN Gateway and ExpressRoute — hybrid connectivity concepts" },
+      { id: "w2-t7", text: "Azure Bastion — secure RDP/SSH without public IPs" },
+    ],
+    handson: [
+      { id: "w2-h1", text: "Create a VNet with 3 subnets: web-subnet, app-subnet, db-subnet" },
+      { id: "w2-h2", text: "Deploy 2 VMs in different subnets and test connectivity" },
+      { id: "w2-h3", text: "Create NSG rules: allow port 80 from internet to web-subnet only" },
+      { id: "w2-h4", text: "Set up Azure Bastion and connect to a VM without a public IP" },
+      { id: "w2-h5", text: "Create a private DNS zone and register a VM hostname" },
+    ],
+    interview: [
+      { id: "w2-i1", text: "\"How would you segment a multi-tier application in Azure networking?\"" },
+      { id: "w2-i2", text: "\"What's the difference between NSG and Azure Firewall?\"" },
+      { id: "w2-i3", text: "\"How does VNet Peering differ from a VPN Gateway?\"" },
+      { id: "w2-i4", text: "\"How would you give a user secure access to a VM with no public IP?\"" },
+    ],
+    resources: [
+      { label: "MS Learn: Azure Networking Fundamentals", url: "https://learn.microsoft.com/en-us/training/paths/az-104-manage-virtual-networks/" },
+      { label: "YouTube: Adam Marczak — Azure Networking Deep Dive", url: "https://www.youtube.com/watch?v=5NMcM4zJPM4" },
+      { label: "MS Learn: Configure Azure Virtual Networks", url: "https://learn.microsoft.com/en-us/training/modules/configure-virtual-networks/" },
+    ],
+  },
+  {
+    week: 3,
+    title: "Identity & Access Management — Azure AD (Entra ID)",
+    theme: "Your AD knowledge is your biggest asset. Azure AD is AD's cloud evolution.",
+    topics: [
+      { id: "w3-t1", text: "Azure Active Directory (Entra ID) vs on-prem AD — key differences" },
+      { id: "w3-t2", text: "Users, Groups, and Roles in Azure AD" },
+      { id: "w3-t3", text: "Role-Based Access Control (RBAC) — Owner, Contributor, Reader, custom roles" },
+      { id: "w3-t4", text: "Azure AD Connect — hybrid identity and password hash sync" },
+      { id: "w3-t5", text: "Multi-Factor Authentication (MFA) and Conditional Access policies" },
+      { id: "w3-t6", text: "Managed Identities — service accounts for Azure resources" },
+      { id: "w3-t7", text: "Azure AD Privileged Identity Management (PIM) — just-in-time access" },
+    ],
+    handson: [
+      { id: "w3-h1", text: "Create users and groups in Azure AD, assign licenses" },
+      { id: "w3-h2", text: "Assign RBAC roles at resource group scope — test least-privilege" },
+      { id: "w3-h3", text: "Enable MFA for a test user and walk through the enrollment" },
+      { id: "w3-h4", text: "Create a Conditional Access policy: require MFA for admin accounts" },
+      { id: "w3-h5", text: "Assign a system-assigned Managed Identity to a VM" },
+    ],
+    interview: [
+      { id: "w3-i1", text: "\"What's the difference between Azure AD and on-prem Active Directory?\"" },
+      { id: "w3-i2", text: "\"How would you give a developer access to only one Resource Group?\"" },
+      { id: "w3-i3", text: "\"What is a Managed Identity and why use it instead of a service account?\"" },
+      { id: "w3-i4", text: "\"How does Azure AD Connect enable hybrid identity?\"" },
+    ],
+    resources: [
+      { label: "MS Learn: AZ-104 Identity & Governance Path", url: "https://learn.microsoft.com/en-us/training/paths/az-104-manage-identities-governance/" },
+      { label: "YouTube: John Savill — Azure AD Deep Dive", url: "https://www.youtube.com/watch?v=Ma7VAQE7ga4" },
+      { label: "MS Learn: Configure Azure AD", url: "https://learn.microsoft.com/en-us/training/modules/configure-azure-active-directory/" },
+    ],
+  },
+  {
+    week: 4,
+    title: "Azure Compute — VMs, Scaling & High Availability",
+    theme: "This is your VMware wheelhouse. vSphere HA/DRS maps directly to Azure VM features.",
+    topics: [
+      { id: "w4-t1", text: "Azure VM sizes, series, and when to pick each (D-series, B-series, etc.)" },
+      { id: "w4-t2", text: "VM Availability Sets vs Availability Zones (like vSphere HA clusters)" },
+      { id: "w4-t3", text: "Azure Virtual Machine Scale Sets (VMSS) — auto-scaling (like vSphere DRS)" },
+      { id: "w4-t4", text: "VM extensions — custom script, monitoring agent, domain join" },
+      { id: "w4-t5", text: "Azure Disk types: Standard HDD, Standard SSD, Premium SSD, Ultra Disk" },
+      { id: "w4-t6", text: "VM snapshots, managed disks, and backup with Azure Backup" },
+      { id: "w4-t7", text: "Azure Site Recovery (ASR) — DR for VMs (your VMware DR instincts apply)" },
+    ],
+    handson: [
+      { id: "w4-h1", text: "Deploy a VM with an Availability Zone configured" },
+      { id: "w4-h2", text: "Take a VM snapshot and restore it" },
+      { id: "w4-h3", text: "Enable Azure Backup on a VM and run a test backup" },
+      { id: "w4-h4", text: "Resize a VM from B2s to B4ms (like changing VM hardware in vCenter)" },
+      { id: "w4-h5", text: "Add a data disk to a running VM and initialize it inside Windows" },
+    ],
+    interview: [
+      { id: "w4-i1", text: "\"What's the difference between an Availability Set and Availability Zone?\"" },
+      { id: "w4-i2", text: "\"How would you design a highly available 2-tier application in Azure?\"" },
+      { id: "w4-i3", text: "\"How does Azure Backup differ from VM snapshots?\"" },
+      { id: "w4-i4", text: "\"Compare VMware vSphere HA to Azure availability features.\"" },
+    ],
+    resources: [
+      { label: "MS Learn: AZ-104 VM Management", url: "https://learn.microsoft.com/en-us/training/paths/az-104-manage-compute-resources/" },
+      { label: "YouTube: Adam Marczak — Azure VMs Complete Guide", url: "https://www.youtube.com/watch?v=iUaTq06m26g" },
+      { label: "MS Learn: Configure Azure Backup", url: "https://learn.microsoft.com/en-us/training/modules/configure-azure-backup/" },
+    ],
+  },
+  {
+    week: 5,
+    title: "Azure Storage & Monitoring",
+    theme: "Master the Azure data plane and observability — critical for admin roles.",
+    topics: [
+      { id: "w5-t1", text: "Azure Storage accounts — Blob, File, Queue, Table storage types" },
+      { id: "w5-t2", text: "Azure Files — SMB file shares (replaces on-prem file servers)" },
+      { id: "w5-t3", text: "Storage tiers: Hot, Cool, Archive — cost optimization" },
+      { id: "w5-t4", text: "Azure Monitor — metrics, logs, alerts, and dashboards" },
+      { id: "w5-t5", text: "Log Analytics Workspace and KQL basics (simple queries only)" },
+      { id: "w5-t6", text: "Azure Alerts — setting up CPU, memory, and availability alerts" },
+      { id: "w5-t7", text: "Azure Advisor — cost, security, reliability recommendations" },
+    ],
+    handson: [
+      { id: "w5-h1", text: "Create a storage account and upload files to Blob storage" },
+      { id: "w5-h2", text: "Mount an Azure File share on a Windows VM using SMB" },
+      { id: "w5-h3", text: "Set up a CPU alert for a VM — trigger it by running a stress test" },
+      { id: "w5-h4", text: "Write 2 basic KQL queries in Log Analytics: VM heartbeat + failed logins" },
+      { id: "w5-h5", text: "Review Azure Advisor recommendations on your test subscription" },
+    ],
+    interview: [
+      { id: "w5-i1", text: "\"What Azure storage type would you use to replace an on-prem file server?\"" },
+      { id: "w5-i2", text: "\"How would you set up alerting for a production VM?\"" },
+      { id: "w5-i3", text: "\"What is Log Analytics and when would you use it?\"" },
+      { id: "w5-i4", text: "\"How would you troubleshoot a VM performance issue in Azure?\"" },
+    ],
+    resources: [
+      { label: "MS Learn: AZ-104 Storage Path", url: "https://learn.microsoft.com/en-us/training/paths/az-104-manage-storage/" },
+      { label: "MS Learn: Monitor Azure Resources", url: "https://learn.microsoft.com/en-us/training/paths/az-104-monitor-backup-resources/" },
+      { label: "YouTube: KQL for Beginners (Azure Monitor)", url: "https://www.youtube.com/watch?v=Pl8n6GaWEo0" },
+    ],
+  },
+  {
+    week: 6,
+    title: "PowerShell for Azure & Windows Integration",
+    theme: "You don't need to code — you need to automate admin tasks. That's it.",
+    topics: [
+      { id: "w6-t1", text: "Azure PowerShell module (Az module) vs Azure CLI — know both exist" },
+      { id: "w6-t2", text: "Core Az commands: Get-AzVM, Start-AzVM, Stop-AzVM, New-AzResourceGroup" },
+      { id: "w6-t3", text: "Azure AD PowerShell: Get-AzADUser, New-AzADUser, Add-AzADGroupMember" },
+      { id: "w6-t4", text: "Scripting patterns: variables, loops, if/else — just enough for admin tasks" },
+      { id: "w6-t5", text: "Azure Automation Account — scheduled runbooks for routine tasks" },
+      { id: "w6-t6", text: "Windows + Azure integration: domain join via scripts, Azure AD DS basics" },
+    ],
+    handson: [
+      { id: "w6-h1", text: "Write a script to list all VMs in a subscription with their status" },
+      { id: "w6-h2", text: "Write a script to stop all VMs in a resource group (great cost saver)" },
+      { id: "w6-h3", text: "Create a new Azure AD user and group using PowerShell" },
+      { id: "w6-h4", text: "Create an Automation Account and set up a scheduled VM stop runbook" },
+      { id: "w6-h5", text: "Domain-join an Azure VM to Azure AD DS using PowerShell extension" },
+    ],
+    interview: [
+      { id: "w6-i1", text: "\"How would you automate VM start/stop on a schedule in Azure?\"" },
+      { id: "w6-i2", text: "\"Can you walk me through a PowerShell script you've written for Azure?\"" },
+      { id: "w6-i3", text: "\"What's the difference between Azure PowerShell and Azure CLI?\"" },
+    ],
+    resources: [
+      { label: "MS Learn: Automate Azure with PowerShell", url: "https://learn.microsoft.com/en-us/training/modules/automate-azure-tasks-with-powershell/" },
+      { label: "YouTube: Azure PowerShell Crash Course", url: "https://www.youtube.com/watch?v=Q4rN8JHXuBw" },
+      { label: "MS Docs: Az PowerShell Module Reference", url: "https://learn.microsoft.com/en-us/powershell/azure/" },
+    ],
+  },
+  {
+    week: 7,
+    title: "VMware to Cloud Migration Strategy + Governance",
+    theme: "This is a huge differentiator — you understand BOTH sides of the migration.",
+    topics: [
+      { id: "w7-t1", text: "Azure Migrate — assess and migrate on-prem VMware VMs to Azure" },
+      { id: "w7-t2", text: "Azure VMware Solution (AVS) — run VMware workloads natively in Azure" },
+      { id: "w7-t3", text: "Lift-and-shift vs re-platform vs refactor — migration strategy models" },
+      { id: "w7-t4", text: "Azure Policy — enforce compliance at scale (like GPO in cloud)" },
+      { id: "w7-t5", text: "Management Groups and Subscriptions — enterprise org structure" },
+      { id: "w7-t6", text: "Azure Cost Management — budgets, cost analysis, reserved instances" },
+      { id: "w7-t7", text: "Azure Landing Zones concept — enterprise-ready cloud foundations" },
+    ],
+    handson: [
+      { id: "w7-h1", text: "Walk through Azure Migrate portal — create a project and review assessment tools" },
+      { id: "w7-h2", text: "Create an Azure Policy to require a tag on all resource groups" },
+      { id: "w7-h3", text: "Set up a budget alert in Cost Management ($10 limit on your test sub)" },
+      { id: "w7-h4", text: "Create a Management Group hierarchy: Root > IT > Production / Dev" },
+      { id: "w7-h5", text: "Read the Azure Landing Zone documentation (conceptual understanding)" },
+    ],
+    interview: [
+      { id: "w7-i1", text: "\"How would you migrate 200 VMware VMs to Azure?\" — draft a structured answer" },
+      { id: "w7-i2", text: "\"What's the difference between lift-and-shift and re-platforming?\"" },
+      { id: "w7-i3", text: "\"How do you enforce tagging compliance across an Azure subscription?\"" },
+      { id: "w7-i4", text: "\"What is Azure Migrate and what does it assess?\"" },
+    ],
+    resources: [
+      { label: "MS Learn: Azure Migrate Overview", url: "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview" },
+      { label: "MS Learn: Governance & Compliance (AZ-104)", url: "https://learn.microsoft.com/en-us/training/modules/configure-azure-policy/" },
+      { label: "YouTube: John Savill — Azure VMware Solution", url: "https://www.youtube.com/watch?v=NoJj1VxbWmc" },
+    ],
+  },
+  {
+    week: 8,
+    title: "Interview Prep, AZ-104 Mock Exams & Job Search",
+    theme: "No new tech this week. Lock in what you know and get in front of employers.",
+    topics: [
+      { id: "w8-t1", text: "AZ-104 full mock exam — identify weak areas (target ≥65% before scheduling)" },
+      { id: "w8-t2", text: "Review all Week 1–7 interview questions — answer them aloud" },
+      { id: "w8-t3", text: "Craft your 'Why Cloud Transition' story — record yourself saying it" },
+      { id: "w8-t4", text: "Build 3 STAR-format answers: incident resolved, migration led, process improved" },
+      { id: "w8-t5", text: "Update LinkedIn: add Azure skills, cloud projects, certifications in progress" },
+      { id: "w8-t6", text: "Update resume: reframe VMware experience with cloud-relevant language" },
+    ],
+    handson: [
+      { id: "w8-h1", text: "Complete 2 full AZ-104 practice exams on MeasureUp or Whizlabs" },
+      { id: "w8-h2", text: "Do a live Azure lab from scratch: deploy 3-tier app (VM + NSG + Storage + Monitoring)" },
+      { id: "w8-h3", text: "Record a 5-min walkthrough of your Azure setup — practice explaining it" },
+      { id: "w8-h4", text: "Apply to 5–10 target jobs: Azure Admin, Cloud Infra Admin, Hybrid Cloud roles" },
+      { id: "w8-h5", text: "Connect with 5 Azure professionals on LinkedIn — engage on their posts" },
+    ],
+    interview: [
+      { id: "w8-i1", text: "Mock interview: answer 10 random questions from previous weeks without notes" },
+      { id: "w8-i2", text: "Prepare 3 questions to ask the interviewer (shows depth and curiosity)" },
+      { id: "w8-i3", text: "Practice the 'Tell me about yourself' response — under 90 seconds" },
+      { id: "w8-i4", text: "Research 2 target companies' Azure stack and infrastructure scale" },
+    ],
+    resources: [
+      { label: "AZ-104 Official Exam Page — Schedule here", url: "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/" },
+      { label: "Whizlabs AZ-104 Practice Tests", url: "https://www.whizlabs.com/microsoft-azure-certification-az-104/" },
+      { label: "MS Learn: AZ-104 Full Study Guide", url: "https://learn.microsoft.com/en-us/training/courses/az-104t00" },
+    ],
+  },
+];
+
+// --- STATE ---
+let checked = {};
+try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch {}
+}
+
+// --- RENDER WEEKS ---
+function buildWeeks() {
+  const container = document.getElementById('weeks-container');
+  weeks.forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'week-card';
+    card.id = `week-card-${w.week}`;
+
+    const allItems = [...w.topics, ...w.handson, ...w.interview];
+    const total = allItems.length;
+
+    card.innerHTML = `
+      <div class="week-header" onclick="toggleWeek(${w.week})">
+        <div class="week-badge" id="badge-${w.week}">W${w.week}</div>
+        <div class="week-header-info">
+          <div class="week-title">${w.title}</div>
+          <div class="week-mini-progress">
+            <div class="week-bar-track">
+              <div class="week-bar-fill" id="wbar-${w.week}" style="width:0%"></div>
+            </div>
+            <span class="week-count" id="wcount-${w.week}">0/${total}</span>
+          </div>
+        </div>
+        <div class="week-chevron">›</div>
+      </div>
+      <div class="week-body" id="wbody-${w.week}">
+        <div class="week-theme">${w.theme}</div>
+        ${buildSection(w.topics, 'topics', 'Topics')}
+        ${buildSection(w.handson, 'handson', 'Hands-On Labs')}
+        ${buildSection(w.interview, 'interview', 'Interview Prep')}
+        <div class="resources-box">
+          <div class="resources-tag">Resources</div>
+          ${w.resources.map(r => `<a class="resource-link" href="${r.url}" target="_blank" rel="noopener">🔗 ${r.label}</a>`).join('')}
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  refreshAll();
+}
+
+function buildSection(items, cls, label) {
+  const id = items[0]?.id.split('-').slice(0,2).join('-') + '-' + cls;
+  return `
+    <div class="section ${cls}">
+      <div class="section-header">
+        <span class="section-tag">${label}</span>
+        <span class="section-count" id="sc-${id}">0/${items.length}</span>
+      </div>
+      ${items.map(item => `
+        <div class="check-item ${checked[item.id] ? 'checked' : ''}" id="ci-${item.id}" onclick="toggle('${item.id}')">
+          <div class="checkbox">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="check-label">${item.text}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function toggle(id) {
+  checked[id] = !checked[id];
+  save();
+  const el = document.getElementById('ci-' + id);
+  if (el) el.classList.toggle('checked', !!checked[id]);
+  refreshAll();
+}
+
+function toggleWeek(n) {
+  const card = document.getElementById('week-card-' + n);
+  card.classList.toggle('open');
+}
+
+function refreshAll() {
+  let totalAll = 0, doneAll = 0;
+  let totalTopics = 0, doneTopics = 0;
+  let totalHandson = 0, doneHandson = 0;
+  let totalInterview = 0, doneInterview = 0;
+
+  weeks.forEach(w => {
+    const allItems = [...w.topics, ...w.handson, ...w.interview];
+    const total = allItems.length;
+    const done = allItems.filter(i => checked[i.id]).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    totalAll += total; doneAll += done;
+    totalTopics += w.topics.length; doneTopics += w.topics.filter(i => checked[i.id]).length;
+    totalHandson += w.handson.length; doneHandson += w.handson.filter(i => checked[i.id]).length;
+    totalInterview += w.interview.length; doneInterview += w.interview.filter(i => checked[i.id]).length;
+
+    const bar = document.getElementById('wbar-' + w.week);
+    const cnt = document.getElementById('wcount-' + w.week);
+    const badge = document.getElementById('badge-' + w.week);
+    if (bar) { bar.style.width = pct + '%'; bar.classList.toggle('done', pct === 100); }
+    if (cnt) cnt.textContent = done + '/' + total;
+    if (badge) badge.classList.toggle('done', pct === 100);
+
+    // Section counts
+    ['topics','handson','interview'].forEach(cls => {
+      const sItems = w[cls];
+      if (!sItems || !sItems.length) return;
+      const sid = sItems[0].id.split('-').slice(0,2).join('-') + '-' + cls;
+      const sc = document.getElementById('sc-' + sid);
+      if (sc) sc.textContent = sItems.filter(i => checked[i.id]).length + '/' + sItems.length;
+    });
+  });
+
+  const overallPct = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
+  const pctEl = document.getElementById('overall-pct');
+  const barEl = document.getElementById('overall-bar');
+  if (pctEl) { pctEl.textContent = overallPct + '%'; pctEl.classList.toggle('done', overallPct === 100); }
+  if (barEl) { barEl.style.width = overallPct + '%'; barEl.classList.toggle('done', overallPct === 100); }
+
+  document.getElementById('leg-topics').textContent = `Topics ${doneTopics}/${totalTopics}`;
+  document.getElementById('leg-handson').textContent = `Hands-On ${doneHandson}/${totalHandson}`;
+  document.getElementById('leg-interview').textContent = `Interview ${doneInterview}/${totalInterview}`;
+  document.getElementById('footer-text').textContent = `Progress auto-saved · ${doneAll}/${totalAll} items complete`;
+}
+
+// --- VIEWS ---
+function showView(key, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + key).classList.add('active');
+  btn.classList.add('active');
+}
+
+// --- TABS ---
+function showTab(key, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + key).classList.add('active');
+  btn.classList.add('active');
+}
+
+// --- INIT ---
+buildWeeks();
+</script>
+</body>
+</html>

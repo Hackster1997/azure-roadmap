@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Azure Hands-On Lab Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090F;
+  --bg2:#0E1117;
+  --bg3:#141824;
+  --bg4:#1A2030;
+  --border:#1E2535;
+  --border2:#253050;
+  --text:#EEF0F6;
+  --text2:#B8BECE;
+  --text3:#7A869E;
+  --text4:#4A566A;
+  --cyan:#00D4FF;
+  --cyan-dim:#0099BB;
+  --green:#00E676;
+  --green-dim:#004D26;
+  --amber:#FFB300;
+  --amber-dim:#3D2A00;
+  --rose:#FF4D6D;
+  --rose-dim:#3D0015;
+  --purple:#B388FF;
+  --purple-dim:#1A0A3D;
+  --teal:#00BFA5;
+  --teal-dim:#003D35;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Lato',sans-serif;color:var(--text);min-height:100vh;line-height:1.6}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── HEADER ── */
+.hero{
+  background: linear-gradient(160deg,#07090F 0%,#0A1628 45%,#07090F 100%);
+  border-bottom:1px solid var(--border2);
+  padding:40px 20px 36px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-60px;right:-80px;
+  width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-inner{max-width:780px;margin:0 auto;position:relative}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--cyan);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{content:'';width:24px;height:2px;background:var(--cyan)}
+.hero h1{
+  font-family:'Syne',sans-serif;font-size:clamp(24px,5vw,38px);font-weight:800;
+  line-height:1.15;margin-bottom:10px;
+}
+.hero h1 em{color:var(--cyan);font-style:normal}
+.hero-sub{font-size:14px;color:var(--text3);max-width:560px;line-height:1.7;margin-bottom:24px}
+.scenario-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);
+  border-radius:8px;padding:10px 16px;font-size:13px;color:var(--cyan);
+  font-family:'JetBrains Mono',monospace;
+}
+.scenario-pill span{color:var(--text2);font-family:'Lato',sans-serif;font-size:13px}
+
+/* ── NAV ── */
+.sticky-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(7,9,15,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;white-space:nowrap;
+}
+.sticky-nav::-webkit-scrollbar{height:0}
+.nav-inner{
+  max-width:780px;margin:0 auto;
+  display:flex;padding:0 20px;
+}
+.nav-pill{
+  padding:13px 16px;background:transparent;border:none;
+  border-bottom:2px solid transparent;color:var(--text4);
+  cursor:pointer;font-size:12px;font-weight:700;
+  font-family:'Syne',sans-serif;letter-spacing:.04em;
+  transition:color .2s,border-color .2s;white-space:nowrap;
+}
+.nav-pill.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* ── MAIN ── */
+.main{max-width:780px;margin:0 auto;padding:32px 20px 80px}
+.view{display:none}.view.active{display:block}
+
+/* ── OVERVIEW CARDS ── */
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:32px}
+.ov-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:12px;padding:18px;
+  border-top:3px solid var(--cyan);
+}
+.ov-card.green{border-top-color:var(--green)}
+.ov-card.amber{border-top-color:var(--amber)}
+.ov-card.purple{border-top-color:var(--purple)}
+.ov-icon{font-size:22px;margin-bottom:8px}
+.ov-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.ov-desc{font-size:12px;color:var(--text3);line-height:1.5}
+
+/* ── SCENARIO BANNER ── */
+.scenario-banner{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-left:4px solid var(--cyan);
+  border-radius:10px;padding:20px 22px;margin-bottom:28px;
+}
+.scenario-banner h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:8px}
+.scenario-banner p{font-size:13.5px;color:var(--text2);line-height:1.7}
+.arch-diagram{
+  margin-top:16px;background:var(--bg3);border-radius:8px;
+  padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px;
+  color:var(--text3);line-height:1.8;border:1px solid var(--border);
+}
+.arch-diagram .hl{color:var(--cyan)}
+.arch-diagram .gl{color:var(--green)}
+.arch-diagram .al{color:var(--amber)}
+
+/* ── LAB CARD ── */
+.lab-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;margin-bottom:16px;overflow:hidden;
+  transition:border-color .2s;
+}
+.lab-card.open{border-color:var(--border2)}
+.lab-header{
+  padding:20px 22px;cursor:pointer;display:flex;align-items:flex-start;gap:16px;
+  user-select:none;
+}
+.lab-num{
+  width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;
+  background:var(--bg3);color:var(--cyan);border:1px solid var(--border2);
+  transition:background .2s,color .2s;
+}
+.lab-card.done .lab-num{background:var(--green-dim);color:var(--green);border-color:var(--green)}
+.lab-header-info{flex:1}
+.lab-week-tag{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+  color:var(--text4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;
+}
+.lab-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:6px}
+.lab-meta{display:flex;gap:12px;flex-wrap:wrap}
+.lab-tag{
+  font-size:11px;padding:2px 8px;border-radius:4px;
+  font-family:'JetBrains Mono',monospace;font-weight:600;
+}
+.tag-time{background:rgba(0,212,255,.1);color:var(--cyan)}
+.tag-level{background:rgba(0,230,118,.1);color:var(--green)}
+.tag-vmware{background:rgba(179,136,255,.1);color:var(--purple)}
+.lab-chevron{color:var(--text4);font-size:20px;flex-shrink:0;margin-top:2px;transition:transform .2s}
+.lab-card.open .lab-chevron{transform:rotate(90deg)}
+.lab-done-btn{
+  background:transparent;border:1px solid var(--border2);border-radius:6px;
+  color:var(--text4);font-size:11px;font-family:'JetBrains Mono',monospace;
+  padding:4px 10px;cursor:pointer;flex-shrink:0;margin-top:2px;
+  transition:all .2s;white-space:nowrap;
+}
+.lab-card.done .lab-done-btn{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+
+/* ── LAB BODY ── */
+.lab-body{display:none;padding:0 22px 24px}
+.lab-card.open .lab-body{display:block}
+
+.vmware-box{
+  background:var(--purple-dim);border:1px solid rgba(179,136,255,.2);
+  border-left:3px solid var(--purple);border-radius:8px;
+  padding:12px 16px;margin-bottom:20px;
+}
+.vmware-box-title{font-size:11px;font-weight:700;color:var(--purple);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.vmware-box p{font-size:13px;color:var(--text2);line-height:1.6}
+
+.lab-section{margin-bottom:22px}
+.lab-section-title{
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.lab-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* PREREQ */
+.prereq-list{display:flex;flex-direction:column;gap:6px}
+.prereq-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg3);border-radius:7px;padding:9px 12px;
+  font-size:13px;color:var(--text2);
+}
+.prereq-icon{font-size:14px;flex-shrink:0}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.step-header{
+  display:flex;align-items:flex-start;gap:12px;padding:14px 16px;
+  cursor:pointer;
+}
+.step-num{
+  width:26px;height:26px;border-radius:6px;flex-shrink:0;
+  background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--cyan);
+}
+.step-title{font-size:14px;font-weight:700;color:var(--text);flex:1;padding-top:2px;line-height:1.4}
+.step-toggle{color:var(--text4);font-size:16px;flex-shrink:0;transition:transform .2s;margin-top:3px}
+.step.open .step-toggle{transform:rotate(90deg)}
+.step-body{display:none;padding:0 16px 16px 54px}
+.step.open .step-body{display:block}
+.step-desc{font-size:13.5px;color:var(--text2);line-height:1.7;margin-bottom:12px}
+
+/* CODE BLOCK */
+.code-block{
+  background:#07090F;border:1px solid var(--border2);border-radius:8px;
+  padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;
+  color:#E0E6F0;line-height:1.7;overflow-x:auto;margin:10px 0;
+  position:relative;
+}
+.code-block .comment{color:#4A566A}
+.code-block .cmd{color:var(--cyan)}
+.code-block .val{color:var(--green)}
+.code-block .param{color:var(--amber)}
+.copy-btn{
+  position:absolute;top:10px;right:10px;
+  background:var(--bg4);border:1px solid var(--border2);
+  color:var(--text3);font-size:10px;font-family:'JetBrains Mono',monospace;
+  padding:3px 8px;border-radius:4px;cursor:pointer;transition:all .15s;
+}
+.copy-btn:hover{color:var(--cyan);border-color:var(--cyan)}
+
+/* TIP / WARNING */
+.tip-box{
+  border-radius:8px;padding:12px 14px;margin:10px 0;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.tip-box.tip{background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15)}
+.tip-box.warn{background:rgba(255,179,0,.06);border:1px solid rgba(255,179,0,.2)}
+.tip-box.success{background:rgba(0,230,118,.06);border:1px solid rgba(0,230,118,.15)}
+.tip-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.tip-text{font-size:13px;color:var(--text2);line-height:1.6}
+.tip-text strong{color:var(--text)}
+
+/* INTERVIEW CALLOUT */
+.interview-box{
+  background:var(--amber-dim);border:1px solid rgba(255,179,0,.2);
+  border-left:3px solid var(--amber);border-radius:8px;
+  padding:14px 16px;margin-top:16px;
+}
+.interview-box-title{font-size:11px;font-weight:700;color:var(--amber);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.interview-q{font-size:13px;color:var(--text2);margin-bottom:6px;padding-left:12px;border-left:2px solid rgba(255,179,0,.3);line-height:1.6}
+.interview-a{font-size:13px;color:var(--amber);font-style:italic;margin-top:4px;padding-left:12px;line-height:1.6}
+
+/* LINKS */
+.links-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ref-link{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--bg4);border:1px solid var(--border2);
+  border-radius:6px;padding:7px 12px;
+  font-size:12px;color:var(--cyan);text-decoration:none;
+  font-family:'JetBrains Mono',monospace;transition:all .15s;
+}
+.ref-link:hover{border-color:var(--cyan);background:rgba(0,212,255,.08)}
+.ref-link.yt{color:var(--rose);border-color:rgba(255,77,109,.2)}
+.ref-link.yt:hover{border-color:var(--rose);background:rgba(255,77,109,.08)}
+
+/* WHAT YOU BUILT */
+.built-box{
+  background:var(--teal-dim);border:1px solid rgba(0,191,165,.2);
+  border-left:3px solid var(--teal);border-radius:8px;
+  padding:14px 16px;margin-top:20px;
+}
+.built-title{font-size:11px;font-weight:700;color:var(--teal);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.built-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--text2);margin-bottom:5px;line-height:1.5}
+.built-item::before{content:'✓';color:var(--teal);flex-shrink:0;font-weight:700}
+
+/* PROGRESS BAR */
+.lab-progress{margin-bottom:28px}
+.lp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lp-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text3)}
+.lp-count{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--cyan)}
+.lp-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.lp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:3px;transition:width .4s}
+
+/* WEEK BADGE */
+.week-divider{
+  display:flex;align-items:center;gap:12px;margin:28px 0 16px;
+}
+.week-divider-badge{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--bg);background:var(--cyan);border-radius:5px;
+  padding:3px 10px;white-space:nowrap;
+}
+.week-divider-line{flex:1;height:1px;background:var(--border)}
+.week-divider-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text3);white-space:nowrap}
+
+/* GLOSSARY */
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.gloss-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.gloss-term{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--cyan);margin-bottom:4px}
+.gloss-vmware{font-size:11px;color:var(--purple);margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.gloss-def{font-size:13px;color:var(--text2);line-height:1.5}
+
+/* CHEAT SHEET */
+.cheat-section{margin-bottom:28px}
+.cheat-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.cheat-title span{font-size:16px}
+.cmd-table{width:100%;border-collapse:collapse}
+.cmd-table th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--text3);padding:8px 12px;border-bottom:1px solid var(--border);letter-spacing:.06em;text-transform:uppercase}
+.cmd-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+.cmd-table tr:last-child td{border-bottom:none}
+.cmd-table .cmd-cell{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan)}
+.cmd-table .desc-cell{color:var(--text2)}
+.cmd-table .vmw-cell{font-size:11px;color:var(--purple);font-family:'JetBrains Mono',monospace}
+.cmd-table tr:hover td{background:rgba(255,255,255,.02)}
+
+@media(max-width:540px){
+  .lab-meta{gap:6px}
+  .overview-grid{grid-template-columns:1fr 1fr}
+  .gloss-grid{grid-template-columns:1fr}
+  .step-body{padding-left:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Hands-On Lab Guide · 8 Weeks</div>
+    <h1>Build Real Azure Skills<br><em>The Infrastructure Admin Way</em></h1>
+    <p class="hero-sub">Every lab follows one realistic enterprise scenario — a VMware-to-Azure migration. You build it piece by piece, week by week, so by Week 8 you have a real story to tell in any interview.</p>
+    <div class="scenario-pill">🏢 <span><strong>Scenario:</strong> Migrate "Contoso Corp" 3-tier app from on-prem VMware to Azure</span></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="sticky-nav">
+  <div class="nav-inner">
+    <button class="nav-pill active" onclick="showView('labs',this)">🧪 Lab Guide</button>
+    <button class="nav-pill" onclick="showView('glossary',this)">📖 VMware→Azure Map</button>
+    <button class="nav-pill" onclick="showView('cheatsheet',this)">⚡ Command Cheatsheet</button>
+    <button class="nav-pill" onclick="showView('interview',this)">🎤 Interview Answers</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════════════
+     LAB VIEW
+══════════════════════════════════════════════ -->
+<div class="view active" id="view-labs">
+
+  <!-- Overall progress -->
+  <div class="lab-progress">
+    <div class="lp-row">
+      <span class="lp-label">Labs Completed</span>
+      <span class="lp-count" id="lab-count">0 / 16</span>
+    </div>
+    <div class="lp-track"><div class="lp-fill" id="lab-bar" style="width:0%"></div></div>
+  </div>
+
+  <!-- Overview cards -->
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-icon">🏗️</div>
+      <div class="ov-title">One Real Scenario</div>
+      <div class="ov-desc">Contoso Corp migration — every lab connects into a single growing environment</div>
+    </div>
+    <div class="ov-card green">
+      <div class="ov-icon">🔄</div>
+      <div class="ov-title">VMware Translation</div>
+      <div class="ov-desc">Every Azure concept mapped to what you already know from vSphere</div>
+    </div>
+    <div class="ov-card amber">
+      <div class="ov-icon">🎤</div>
+      <div class="ov-title">Interview Ready</div>
+      <div class="ov-desc">Each lab ends with exact questions + model answers to practice</div>
+    </div>
+    <div class="ov-card purple">
+      <div class="ov-icon">💰</div>
+      <div class="ov-title">Free / Low Cost</div>
+      <div class="ov-desc">Uses Azure free tier + MS Learn sandboxes. Budget: ~$0–$10 total</div>
+    </div>
+  </div>
+
+  <!-- Scenario Architecture -->
+  <div class="scenario-banner">
+    <h3>🏢 Your Lab Scenario: Contoso Corp Migration</h3>
+    <p>Contoso Corp is a mid-size company running a 3-tier web application on VMware vSphere. Your job: migrate and rebuild this infrastructure in Azure, week by week. By the end, you'll have a fully working, secured, monitored Azure environment — and a story to tell in every interview.</p>
+    <div class="arch-diagram">
+<span class="gl">FINAL ARCHITECTURE (built across 8 weeks)</span>
+
+Internet → <span class="hl">Azure Load Balancer</span>
+              ↓
+         <span class="hl">[Web Subnet]</span>  ← NSG: allow 80/443
+              ↓
+         <span class="hl">[App Subnet]</span>  ← NSG: allow 8080 from web only
+              ↓
+         <span class="hl">[DB Subnet]</span>   ← NSG: allow 1433 from app only
+              ↓
+     <span class="al">Azure Bastion</span> (secure admin access — no public IPs on VMs)
+
+<span class="gl">Identity:</span>  Azure AD + RBAC + MFA + Conditional Access
+<span class="gl">Backup:</span>    Azure Backup (RSV) + VM Snapshots
+<span class="gl">Monitor:</span>   Azure Monitor + Log Analytics + Alerts
+<span class="gl">Automate:</span>  PowerShell Runbooks (start/stop schedule)
+    </div>
+  </div>
+
+  <!-- ── WEEK 1 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 1</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">Foundation Setup</div>
+  </div>
+
+  <!-- LAB 1 -->
+  <div class="lab-card" id="lab-1">
+    <div class="lab-header" onclick="toggleLab(1)">
+      <div class="lab-num" id="lnum-1">L1</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 1 · Getting Started</div>
+        <div class="lab-title">Set Up Your Azure Free Account & Explore the Portal</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 45 min</span>
+          <span class="lab-tag tag-level">🟢 Beginner</span>
+          <span class="lab-tag tag-vmware">vSphere: vCenter Login equivalent</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-1" onclick="markDone(event,1)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>The Azure Portal is your new vCenter. A <strong>Subscription</strong> = your vSphere datacenter license boundary. A <strong>Resource Group</strong> = a folder in vCenter that groups related VMs, networks, and storage. You'll live in the portal the same way you lived in vCenter.</p>
+      </div>
+
+      <div class="lab-section">
+        <div class="lab-section-title">Prerequisites</div>
+        <div class="prereq-list">
+          <div class="prereq-item"><span class="prereq-icon">📧</span>A personal Microsoft or GitHub account (free)</div>
+          <div class="prereq-item"><span class="prereq-icon">💳</span>A credit card (for verification — you won't be charged with free tier)</div>
+          <div class="prereq-item"><span class="prereq-icon">🌐</span>A modern browser (Edge or Chrome recommended)</div>
+        </div>
+      </div>
+
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">1</div>
+              <div class="step-title">Create Your Free Azure Account</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Go to <strong>azure.microsoft.com/free</strong> and click "Start free". You get $200 credit for 30 days + 12 months of free services. Sign in with your Microsoft account. Fill in your details and verify with a credit card — this is identity verification only, you won't be charged.</p>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text"><strong>Tip:</strong> Use a personal email, not a work one. This keeps your lab environment separate and accessible even after job changes.</span></div>
+              <div class="links-row">
+                <a class="ref-link" href="https://azure.microsoft.com/en-us/free/" target="_blank">🔗 Azure Free Account</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">2</div>
+              <div class="step-title">Explore the Azure Portal Layout</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Log into <strong>portal.azure.com</strong>. Spend 15 minutes clicking around — not to do anything, just to build familiarity. Find: Home, All Resources, Resource Groups, Subscriptions, Cost Management. This is your new daily workspace.</p>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text"><strong>Think of it like this:</strong> Home = vSphere Client dashboard. Resource Groups = datacenter folders. Subscriptions = your licensing boundary.</span></div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">3</div>
+              <div class="step-title">Create Your First Resource Group: "Contoso-RG"</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Search "Resource Groups" → Create. Name it <code>Contoso-RG</code>. Region: choose East US or whichever is nearest to you. This is the container where all your Contoso Corp lab resources will live for the entire 8 weeks.</p>
+              <div class="code-block">
+Resource Group Name: <span class="val">Contoso-RG</span>
+Region: <span class="val">East US</span>  (or nearest to you)
+Tags: Environment = <span class="val">Lab</span>
+      Owner = <span class="val">YourName</span>
+              </div>
+              <div class="tip-box warn"><span class="tip-icon">⚠️</span><span class="tip-text"><strong>Always use this same Resource Group</strong> for all labs. It keeps everything organized and makes cleanup easy — just delete the RG when done.</span></div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">4</div>
+              <div class="step-title">Open Azure Cloud Shell</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Click the <strong>&gt;_</strong> icon in the top bar of the portal. Choose <strong>PowerShell</strong> mode. This is a browser-based terminal — no local installs needed. Run your first command to confirm it works:</p>
+              <div class="code-block">
+<span class="comment"># List your subscriptions</span>
+<span class="cmd">Get-AzSubscription</span>
+
+<span class="comment"># List resource groups</span>
+<span class="cmd">Get-AzResourceGroup</span>
+              </div>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">If you see your subscription and "Contoso-RG" listed — you're set up correctly.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"What is a Resource Group in Azure and why would you use one?"</div>
+        <div class="interview-a">→ "A Resource Group is a logical container for related Azure resources. I use it to group everything for a project — VMs, networks, storage — so I can manage permissions, track costs, and delete everything at once when done. It's similar to how I used folders in vCenter to organize VMs by environment."</div>
+        <div class="interview-q" style="margin-top:10px">"What's the difference between a Subscription and a Resource Group?"</div>
+        <div class="interview-a">→ "A Subscription is the billing and access boundary — like a vSphere license. A Resource Group is an organizational unit inside a subscription — like a VM folder in vCenter."</div>
+      </div>
+
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">A free Azure account with $200 credit</div>
+        <div class="built-item">Contoso-RG Resource Group — your lab home for 8 weeks</div>
+        <div class="built-item">First Cloud Shell PowerShell session working</div>
+      </div>
+
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-portal" target="_blank">🔗 MS Docs: Resource Groups</a>
+        <a class="ref-link yt" href="https://www.youtube.com/watch?v=NKEFWyqJ5XA" target="_blank">▶ YT: FreeCodeCamp AZ-900</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 2 -->
+  <div class="lab-card" id="lab-2">
+    <div class="lab-header" onclick="toggleLab(2)">
+      <div class="lab-num" id="lnum-2">L2</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 1 · Compute</div>
+        <div class="lab-title">Deploy Your First Windows VM — The Web Server</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 60 min</span>
+          <span class="lab-tag tag-level">🟢 Beginner</span>
+          <span class="lab-tag tag-vmware">vSphere: Deploy VM from template</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-2" onclick="markDone(event,2)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>Deploying a VM in Azure is like deploying from a template in vCenter — except you pick the OS, CPU, RAM, and disk all in one wizard, and Azure handles the hypervisor layer (no ESXi to patch). A <strong>VM Size</strong> (like B2s) = a hardware profile in vSphere. A <strong>Managed Disk</strong> = a VMDK stored on vSAN.</p>
+      </div>
+
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">1</div>
+              <div class="step-title">Create the Web VM via Portal</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Virtual Machines → Create → Azure Virtual Machine. Use these settings:</p>
+              <div class="code-block">
+Resource Group: <span class="val">Contoso-RG</span>
+VM Name:        <span class="val">Contoso-Web-VM</span>
+Region:         <span class="val">East US</span>
+Image:          <span class="val">Windows Server 2022 Datacenter</span>
+Size:           <span class="val">Standard_B2s</span> (2 vCPU, 4 GB RAM — free tier eligible)
+Username:       <span class="val">contosoadmin</span>
+Password:       <span class="val">[12+ chars, mix of upper/lower/number/symbol]</span>
+Public inbound: <span class="val">Allow RDP (3389)</span>  ← for now, we'll secure later
+              </div>
+              <div class="tip-box warn"><span class="tip-icon">⚠️</span><span class="tip-text">Write down your username and password somewhere safe — you'll use them to RDP in the next step.</span></div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">2</div>
+              <div class="step-title">RDP Into the VM and Install IIS</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Once deployed, click your VM → Connect → RDP → Download RDP file. Open it and log in. Inside the VM, open PowerShell and run:</p>
+              <div class="code-block">
+<span class="comment"># Install IIS web server role</span>
+<span class="cmd">Install-WindowsFeature</span> <span class="param">-Name</span> Web-Server <span class="param">-IncludeManagementTools</span>
+
+<span class="comment"># Create a simple test page</span>
+<span class="cmd">Set-Content</span> <span class="param">-Path</span> <span class="val">"C:\inetpub\wwwroot\index.html"</span> <span class="param">-Value</span> <span class="val">"&lt;h1&gt;Contoso Corp - Web Server&lt;/h1&gt;"</span>
+              </div>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text">This is exactly how you'd configure a VM after cloning a template in vSphere. The muscle memory transfers directly.</span></div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">3</div>
+              <div class="step-title">Access IIS from the Internet</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Back in the portal, find your VM's <strong>Public IP address</strong>. Open your browser and navigate to <code>http://[your-public-ip]</code>. You should see "Contoso Corp - Web Server". If you can't reach it, check the Network Security Group — you may need to add an inbound rule for port 80.</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">Seeing your webpage from the internet means your VM is deployed, IIS is running, and networking is working. This is your first Azure workload!</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"Walk me through how you'd deploy a Windows VM in Azure."</div>
+        <div class="interview-a">→ Tell them exactly what you just did: RG → VM wizard → choose size/image/credentials → configure networking → deploy → RDP → configure role. Mention you've done this and contrast it with vSphere template deployment.</div>
+        <div class="interview-q" style="margin-top:10px">"What VM size would you choose for a low-traffic web server?"</div>
+        <div class="interview-a">→ "I'd start with a B2s — 2 vCPUs and 4GB RAM, burstable performance, cost-effective for workloads that don't need constant full CPU. Similar to how I'd size a VM in vSphere based on actual utilization rather than peak."</div>
+      </div>
+
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">Contoso-Web-VM — Windows Server 2022 in Azure</div>
+        <div class="built-item">IIS web server configured and publicly accessible</div>
+        <div class="built-item">First RDP connection to an Azure VM</div>
+      </div>
+
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/virtual-machines/windows/quick-create-portal" target="_blank">🔗 MS Docs: Create Windows VM</a>
+        <a class="ref-link yt" href="https://www.youtube.com/watch?v=iUaTq06m26g" target="_blank">▶ YT: Azure VMs Guide</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEK 2 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 2</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">Networking — Secure the Environment</div>
+  </div>
+
+  <!-- LAB 3 -->
+  <div class="lab-card" id="lab-3">
+    <div class="lab-header" onclick="toggleLab(3)">
+      <div class="lab-num" id="lnum-3">L3</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 2 · Networking</div>
+        <div class="lab-title">Build the Contoso 3-Tier Virtual Network</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 75 min</span>
+          <span class="lab-tag tag-level">🟡 Intermediate</span>
+          <span class="lab-tag tag-vmware">vSphere: Port Groups + VLANs + vSwitch</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-3" onclick="markDone(event,3)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>A <strong>VNet</strong> = a vSphere Distributed Switch. <strong>Subnets</strong> = Port Groups with VLAN tags. <strong>Network Security Groups</strong> = Distributed Firewall rules. The 3-tier segmentation (web/app/db) is exactly how you'd isolate workloads using VLANs in vSphere — Azure just uses software-defined subnets instead.</p>
+      </div>
+
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">1</div>
+              <div class="step-title">Create the Contoso VNet with 4 Subnets</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Virtual Networks → Create. Use this IP plan:</p>
+              <div class="code-block">
+VNet Name:    <span class="val">Contoso-VNet</span>
+Address Space: <span class="val">10.10.0.0/16</span>
+
+Subnets:
+  <span class="val">web-subnet</span>     → <span class="val">10.10.1.0/24</span>   (Web servers)
+  <span class="val">app-subnet</span>     → <span class="val">10.10.2.0/24</span>   (App servers)
+  <span class="val">db-subnet</span>      → <span class="val">10.10.3.0/24</span>   (Database servers)
+  <span class="val">AzureBastionSubnet</span> → <span class="val">10.10.10.0/26</span> (Required exact name for Bastion)
+              </div>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text">AzureBastionSubnet must be named exactly that — Azure is strict about this. It needs at minimum a /26 address range.</span></div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">2</div>
+              <div class="step-title">Create NSGs for Each Tier</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Network Security Groups → Create three NSGs: <code>Contoso-Web-NSG</code>, <code>Contoso-App-NSG</code>, <code>Contoso-DB-NSG</code>. Then add inbound rules:</p>
+              <div class="code-block">
+<span class="comment">── Web NSG (Contoso-Web-NSG) ──</span>
+Allow HTTP   Port <span class="val">80</span>   Source: <span class="val">Internet</span>   Priority: <span class="val">100</span>
+Allow HTTPS  Port <span class="val">443</span>  Source: <span class="val">Internet</span>   Priority: <span class="val">110</span>
+
+<span class="comment">── App NSG (Contoso-App-NSG) ──</span>
+Allow App    Port <span class="val">8080</span>  Source: <span class="val">10.10.1.0/24</span>  Priority: <span class="val">100</span>
+<span class="comment">  (only web-subnet can reach app tier)</span>
+
+<span class="comment">── DB NSG (Contoso-DB-NSG) ──</span>
+Allow SQL    Port <span class="val">1433</span>  Source: <span class="val">10.10.2.0/24</span>  Priority: <span class="val">100</span>
+<span class="comment">  (only app-subnet can reach database)</span>
+              </div>
+              <div class="tip-box warn"><span class="tip-icon">⚠️</span><span class="tip-text">Always deny by default and allow only what's needed. This is least-privilege networking — the same principle you used with vSphere DFW rules.</span></div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">3</div>
+              <div class="step-title">Associate NSGs to Subnets</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Go to each NSG → Subnets → Associate. Link <code>Contoso-Web-NSG</code> to <code>web-subnet</code>, and so on for all three tiers. This is how Azure enforces traffic rules — the NSG sits at the subnet boundary.</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">After association, any VM in web-subnet automatically inherits the web NSG rules. No need to configure individual VM firewalls.</span></div>
+            </div>
+          </div>
+
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header">
+              <div class="step-num">4</div>
+              <div class="step-title">Move Your Web VM into the VNet</div>
+              <div class="step-toggle">›</div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">VMs can't change VNet after creation — you'll need to delete and recreate Contoso-Web-VM, this time selecting <code>Contoso-VNet</code> and <code>web-subnet</code>. This time, do NOT assign a public IP — we'll use Bastion for access instead.</p>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text">This teaches a real lesson: plan your networking BEFORE deploying VMs — just like you'd plan your VLAN layout before deploying VMs in vSphere.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"How would you design network segmentation for a 3-tier application in Azure?"</div>
+        <div class="interview-a">→ "I'd create a VNet with separate subnets for each tier — web, app, and database. Each subnet gets its own NSG with rules that only allow traffic from the adjacent tier. The web subnet accepts internet traffic, the app subnet only accepts traffic from the web subnet's IP range, and the DB subnet only accepts traffic from the app subnet. No VM has a public IP — access is through Azure Bastion."</div>
+      </div>
+
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">Contoso-VNet with 4 subnets (web/app/db/bastion)</div>
+        <div class="built-item">3 NSGs with tier-isolated traffic rules</div>
+        <div class="built-item">Web VM moved into the secured VNet — no public IP</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview" target="_blank">🔗 MS Docs: VNet Overview</a>
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview" target="_blank">🔗 MS Docs: NSG</a>
+        <a class="ref-link yt" href="https://www.youtube.com/watch?v=5NMcM4zJPM4" target="_blank">▶ YT: Azure Networking</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 4 -->
+  <div class="lab-card" id="lab-4">
+    <div class="lab-header" onclick="toggleLab(4)">
+      <div class="lab-num" id="lnum-4">L4</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 2 · Secure Access</div>
+        <div class="lab-title">Set Up Azure Bastion — No More Public RDP</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 30 min</span>
+          <span class="lab-tag tag-level">🟢 Beginner</span>
+          <span class="lab-tag tag-vmware">vSphere: Jump host / VPN access</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-4" onclick="markDone(event,4)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>Azure Bastion = a managed jump server. In vSphere environments you typically had a jump VM or used VPN to reach VMs on internal networks. Bastion provides browser-based RDP/SSH directly from the Azure portal — no VPN client, no public IP on the VM, no exposed RDP port 3389.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">1</div><div class="step-title">Deploy Azure Bastion</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Bastions → Create. Select <code>Contoso-VNet</code> — it will automatically use the <code>AzureBastionSubnet</code> you created earlier. Choose the Basic SKU (cheapest). Deployment takes ~5 minutes.</p>
+              <div class="tip-box warn"><span class="tip-icon">⚠️</span><span class="tip-text">Bastion costs ~$0.19/hour. Remember to delete it when not practicing to avoid charges — or use it only during lab sessions.</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">2</div><div class="step-title">Connect to Your VM via Bastion</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Go to your Contoso-Web-VM → Connect → Bastion. Enter your credentials. A full RDP session opens directly in your browser tab — no RDP file, no VPN, no port 3389 exposed to the internet.</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">This is production best practice. Zero public IPs on VMs + Bastion = security team happy. This is a great story for interviews.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"How would you allow an admin to RDP to a VM that has no public IP?"</div>
+        <div class="interview-a">→ "Azure Bastion. It's a managed PaaS service deployed in a dedicated subnet within the VNet. Admins connect through the Azure portal over HTTPS — no VPN client needed, no exposed port 3389. The VM stays completely private."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">Azure Bastion deployed in AzureBastionSubnet</div>
+        <div class="built-item">Secure browser-based RDP — no public IP on VM</div>
+        <div class="built-item">Production-grade secure access pattern implemented</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/bastion/bastion-overview" target="_blank">🔗 MS Docs: Azure Bastion</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEK 3 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 3</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">Identity — Users, Roles & Access</div>
+  </div>
+
+  <!-- LAB 5 -->
+  <div class="lab-card" id="lab-5">
+    <div class="lab-header" onclick="toggleLab(5)">
+      <div class="lab-num" id="lnum-5">L5</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 3 · Identity</div>
+        <div class="lab-title">Configure RBAC — Give Developers Least-Privilege Access</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 45 min</span>
+          <span class="lab-tag tag-level">🟡 Intermediate</span>
+          <span class="lab-tag tag-vmware">vSphere: Roles & Permissions on objects</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-5" onclick="markDone(event,5)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>Azure RBAC = vSphere Roles & Permissions. In vSphere you'd assign "VM User" or "Read Only" roles to a user on a specific folder or datacenter object. In Azure you assign built-in roles (Owner, Contributor, Reader) or custom roles to users at the Subscription, Resource Group, or individual resource level. Same concept — different UI.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">1</div><div class="step-title">Create a Test User in Azure AD</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Azure Active Directory → Users → New User. Create a user named <code>dev.user@yourtenant.onmicrosoft.com</code>. This represents a developer who needs access to the Contoso environment.</p>
+              <div class="code-block">
+Display Name: <span class="val">Dev User</span>
+Username:     <span class="val">dev.user@[yourtenant].onmicrosoft.com</span>
+Password:     <span class="val">[auto-generate and copy it]</span>
+              </div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">2</div><div class="step-title">Assign Contributor Role at Resource Group Level</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Go to <code>Contoso-RG</code> → Access Control (IAM) → Add Role Assignment. Role: <strong>Contributor</strong>. Member: <code>Dev User</code>. This gives the developer full rights inside Contoso-RG but zero access to anything outside it.</p>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text"><strong>Scope matters:</strong> Assigning at Resource Group level is least-privilege. Assigning at Subscription level gives access to ALL resource groups. Always assign at the lowest scope needed.</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">3</div><div class="step-title">Test Access in a Private Browser Tab</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Open an InPrivate/Incognito browser window. Log into portal.azure.com as Dev User. Verify: can see Contoso-RG resources. Cannot see other subscriptions or resource groups. Try creating a resource — it should work. Try deleting the RG itself — it should fail (Contributor can't manage RBAC or delete RGs).</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">Testing access as the actual user is a real admin skill. It proves your RBAC assignment works and catches mistakes before they become incidents.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"What's the difference between Owner, Contributor, and Reader in Azure RBAC?"</div>
+        <div class="interview-a">→ "Owner has full control including managing access for others. Contributor can create and manage resources but can't grant access to others. Reader is view-only. I always start with Reader or Contributor and escalate only when needed — principle of least privilege."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">Test user created in Azure AD</div>
+        <div class="built-item">Contributor role scoped to Contoso-RG only</div>
+        <div class="built-item">Verified access boundaries by testing as the user</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/role-based-access-control/overview" target="_blank">🔗 MS Docs: RBAC Overview</a>
+        <a class="ref-link yt" href="https://www.youtube.com/watch?v=Ma7VAQE7ga4" target="_blank">▶ YT: Azure AD Deep Dive</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB 6 -->
+  <div class="lab-card" id="lab-6">
+    <div class="lab-header" onclick="toggleLab(6)">
+      <div class="lab-num" id="lnum-6">L6</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 3 · Security</div>
+        <div class="lab-title">Enable MFA & Create a Conditional Access Policy</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 40 min</span>
+          <span class="lab-tag tag-level">🟡 Intermediate</span>
+          <span class="lab-tag tag-vmware">vSphere: 2FA for vCenter login</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-6" onclick="markDone(event,6)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>Conditional Access = smart, policy-based MFA enforcement. In on-prem environments you may have required VPN + 2FA to access vCenter from outside. Conditional Access does the same in Azure — you define conditions (location, device, user group) and actions (require MFA, block, allow). It's far more granular than anything available in traditional AD.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">1</div><div class="step-title">Enable Security Defaults (MFA for All Users)</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Azure AD → Properties → Manage Security Defaults → Enable. This turns on MFA for all users and blocks legacy authentication protocols. It's Microsoft's baseline security recommendation for any tenant.</p>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text">In real enterprise environments you'd disable Security Defaults and use granular Conditional Access policies instead. But Security Defaults is the right starting point to understand MFA enforcement.</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">2</div><div class="step-title">Create a Conditional Access Policy: Require MFA for Admins</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Azure AD → Security → Conditional Access → New Policy. Configure:</p>
+              <div class="code-block">
+Name: <span class="val">Require MFA for Admins</span>
+Users: <span class="val">Directory roles → Global Administrator</span>
+Cloud Apps: <span class="val">All cloud apps</span>
+Conditions: <span class="val">(leave default)</span>
+Grant: <span class="val">Grant access → Require multi-factor authentication</span>
+Enable Policy: <span class="val">Report-only</span> <span class="comment">(safe for testing — won't actually block)</span>
+              </div>
+              <div class="tip-box warn"><span class="tip-icon">⚠️</span><span class="tip-text">Always test Conditional Access in "Report-only" mode first. Enabling a misconfigured policy can lock you out of your own tenant.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"What is Conditional Access and why is it better than just enabling MFA?"</div>
+        <div class="interview-a">→ "MFA alone is binary — it's on or off for a user. Conditional Access lets you apply MFA based on context: who the user is, where they're logging in from, what device they're on, what app they're accessing. You can require MFA only for admins, or only when outside the corporate network — reducing friction for regular users while enforcing strict policies for high-risk scenarios."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">MFA enabled via Security Defaults</div>
+        <div class="built-item">Conditional Access policy requiring MFA for Global Admins</div>
+        <div class="built-item">Experience with Report-only mode for safe policy testing</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/active-directory/conditional-access/overview" target="_blank">🔗 MS Docs: Conditional Access</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEK 4 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 4</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">Compute — HA, Backup & DR</div>
+  </div>
+
+  <!-- LAB 7 -->
+  <div class="lab-card" id="lab-7">
+    <div class="lab-header" onclick="toggleLab(7)">
+      <div class="lab-num" id="lnum-7">L7</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 4 · High Availability</div>
+        <div class="lab-title">Configure Azure Backup & Take a VM Snapshot</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 50 min</span>
+          <span class="lab-tag tag-level">🟡 Intermediate</span>
+          <span class="lab-tag tag-vmware">vSphere: VM Snapshots + Veeam Backup</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-7" onclick="markDone(event,7)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p><strong>VM Snapshots</strong> in Azure = VMware snapshots. Both capture the VM state at a point in time and are stored within the same storage. <strong>Azure Backup</strong> = Veeam/Commvault. It creates recovery points stored in a separate Recovery Services Vault (like off-host backup to a repository), supports retention policies, and can restore individual files or entire VMs. Never rely only on snapshots for production backup — same rule as in vSphere.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">1</div><div class="step-title">Take a VM Snapshot</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Your Web VM → Disks → OS Disk → Create Snapshot. Name it <code>Contoso-Web-Snapshot-W4</code>. This is a point-in-time copy of the disk, stored in Azure Storage. Good for quick rollback before a risky change.</p>
+              <div class="tip-box warn"><span class="tip-icon">⚠️</span><span class="tip-text">Snapshots are NOT a backup strategy. They live in the same storage account and same region as the VM. If the storage fails or the region goes down, your snapshot goes with it.</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">2</div><div class="step-title">Create a Recovery Services Vault</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Recovery Services Vaults → Create. Name: <code>Contoso-RSV</code>. Put it in <code>Contoso-RG</code>. The RSV is the container for all backups — like a Veeam backup repository.</p>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">3</div><div class="step-title">Enable Backup on the Web VM</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Inside Contoso-RSV → Backup → Azure Virtual Machine → Add. Select Contoso-Web-VM. Choose the default policy (daily backup at 2 AM, 30-day retention). Click "Enable Backup".</p>
+              <div class="code-block">
+Backup Frequency: <span class="val">Daily</span>
+Backup Time:      <span class="val">02:00 UTC</span>
+Instant Restore:  <span class="val">2 days</span>
+Retention:        <span class="val">30 days</span>
+              </div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">4</div><div class="step-title">Trigger an On-Demand Backup</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">RSV → Backup Items → Azure Virtual Machine → Contoso-Web-VM → Backup Now. Set retention to today + 7 days. Watch the backup job run in "Backup Jobs". A typical initial backup takes 10–20 minutes.</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">When the job shows "Completed" — you have your first real Azure Backup recovery point. You can now restore this VM from the RSV at any time.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"What's the difference between a VM snapshot and Azure Backup?"</div>
+        <div class="interview-a">→ "A snapshot is a point-in-time copy of a disk stored in the same storage as the VM — it's fast and good for short-term rollback, like before a patch. Azure Backup stores recovery points in a separate Recovery Services Vault with configurable retention and supports file-level restore. In production, you always want proper backup — same principle as using Veeam vs relying on VMware snapshots."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">VM snapshot of Contoso-Web-VM taken</div>
+        <div class="built-item">Recovery Services Vault created (Contoso-RSV)</div>
+        <div class="built-item">Azure Backup policy enabled + first backup job completed</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-introduction" target="_blank">🔗 MS Docs: Azure VM Backup</a>
+        <a class="ref-link yt" href="https://www.youtube.com/watch?v=iUaTq06m26g" target="_blank">▶ YT: Azure VM Guide</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEK 5 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 5</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">Storage & Monitoring — Observability</div>
+  </div>
+
+  <!-- LAB 8 -->
+  <div class="lab-card" id="lab-8">
+    <div class="lab-header" onclick="toggleLab(8)">
+      <div class="lab-num" id="lnum-8">L8</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 5 · Monitoring</div>
+        <div class="lab-title">Set Up Azure Monitor Alerts for the Web VM</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 45 min</span>
+          <span class="lab-tag tag-level">🟡 Intermediate</span>
+          <span class="lab-tag tag-vmware">vSphere: vRealize Operations / vCenter Alarms</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-8" onclick="markDone(event,8)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>Azure Monitor = vRealize Operations or vCenter Alarms. You've set alarms in vCenter for CPU, memory, and storage thresholds. Azure Monitor does the same — but integrates with email, SMS, PagerDuty, ITSM tools, and Logic Apps. <strong>Log Analytics</strong> = the equivalent of a centralized syslog/SIEM that also captures performance data.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">1</div><div class="step-title">Create a CPU Alert for Web VM</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Monitor → Alerts → Create Alert Rule. Scope: Contoso-Web-VM. Condition: <strong>Percentage CPU</strong> → greater than <strong>80%</strong> for 5 minutes. Create an Action Group with your email address. Name the alert "Contoso-Web-HighCPU".</p>
+              <div class="code-block">
+Resource:   <span class="val">Contoso-Web-VM</span>
+Signal:     <span class="val">Percentage CPU</span>
+Condition:  <span class="val">Greater than 80%</span>
+Aggregation:<span class="val">Average over 5 minutes</span>
+Action:     <span class="val">Email → [your email]</span>
+Severity:   <span class="val">2 (Warning)</span>
+              </div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">2</div><div class="step-title">Trigger the Alert — Stress the CPU</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Connect to the VM via Bastion. Open PowerShell inside the VM and run this CPU stress script:</p>
+              <div class="code-block">
+<span class="comment"># Stress CPU for 5 minutes to trigger the alert</span>
+$job = 1..4 | ForEach-Object {
+  <span class="cmd">Start-Job</span> { <span class="val">while($true){}</span> }
+}
+<span class="cmd">Start-Sleep</span> <span class="param">-Seconds</span> <span class="val">300</span>
+$job | <span class="cmd">Stop-Job</span>
+$job | <span class="cmd">Remove-Job</span>
+              </div>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text">Wait 5–10 minutes for the alert to fire. Check your email — you should get an Azure Monitor notification. This is your first end-to-end alerting workflow.</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">3</div><div class="step-title">Set Up a Log Analytics Workspace</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Log Analytics Workspaces → Create. Name: <code>Contoso-LAW</code>. After creating, connect your VM: VM → Monitoring → Insights → Enable. Wait 10 minutes, then go to the workspace and run this KQL query:</p>
+              <div class="code-block">
+<span class="comment">// Check VM heartbeat — proves the agent is reporting</span>
+<span class="cmd">Heartbeat</span>
+| <span class="cmd">where</span> Computer == <span class="val">"Contoso-Web-VM"</span>
+| <span class="cmd">summarize</span> LastHeartbeat=<span class="cmd">max</span>(TimeGenerated)
+| <span class="cmd">project</span> Computer, LastHeartbeat
+              </div>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">If you see a result with a recent timestamp — your VM is reporting to Log Analytics. This is the foundation of any real Azure monitoring setup.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"How would you set up monitoring for a production VM in Azure?"</div>
+        <div class="interview-a">→ "I'd connect the VM to a Log Analytics Workspace using the Azure Monitor Agent, then set up metric alerts for CPU, memory, and disk — with email or webhook notifications through Action Groups. For deeper analysis I'd use Log Analytics with KQL to query heartbeat, performance counters, and event logs. This is what I built in my lab — I actually triggered a CPU alert and received the notification."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">CPU alert rule on Contoso-Web-VM with email notification</div>
+        <div class="built-item">Log Analytics Workspace (Contoso-LAW) connected to VM</div>
+        <div class="built-item">First KQL query — VM heartbeat confirmed</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview" target="_blank">🔗 MS Docs: Azure Alerts</a>
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview" target="_blank">🔗 MS Docs: Log Analytics</a>
+        <a class="ref-link yt" href="https://www.youtube.com/watch?v=Pl8n6GaWEo0" target="_blank">▶ YT: KQL Basics</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEK 6 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 6</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">PowerShell Automation</div>
+  </div>
+
+  <!-- LAB 9 -->
+  <div class="lab-card" id="lab-9">
+    <div class="lab-header" onclick="toggleLab(9)">
+      <div class="lab-num" id="lnum-9">L9</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 6 · Automation</div>
+        <div class="lab-title">Write PowerShell Scripts to Manage the Contoso Environment</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 60 min</span>
+          <span class="lab-tag tag-level">🟡 Intermediate</span>
+          <span class="lab-tag tag-vmware">vSphere: PowerCLI scripts</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-9" onclick="markDone(event,9)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p>Azure PowerShell (Az module) = PowerCLI. If you've written PowerCLI scripts to start/stop VMs, report on snapshots, or automate deployments — the same thinking applies. The commands are different but the patterns are identical: connect to the platform, query objects, take action, loop through results.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">1</div><div class="step-title">Script 1: List All VMs with Status</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Open Azure Cloud Shell (PowerShell mode). Run this script — it lists every VM in your subscription with its power state, size, and location:</p>
+              <div class="code-block">
+<span class="comment"># Get all VMs across all resource groups</span>
+<span class="cmd">Get-AzVM</span> <span class="param">-Status</span> | <span class="cmd">Select-Object</span> `
+  Name, `
+  ResourceGroupName, `
+  Location, `
+  @{n=<span class="val">'Size'</span>; e={$_.HardwareProfile.VmSize}}, `
+  @{n=<span class="val">'State'</span>; e={$_.PowerState}} | `
+<span class="cmd">Format-Table</span> <span class="param">-AutoSize</span>
+              </div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">2</div><div class="step-title">Script 2: Stop All VMs in Contoso-RG (Cost Saver)</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">This script stops (deallocates) all VMs in your lab resource group — great for end-of-day cost saving:</p>
+              <div class="code-block">
+<span class="comment"># Stop all VMs in Contoso-RG to save costs</span>
+$rg = <span class="val">"Contoso-RG"</span>
+$vms = <span class="cmd">Get-AzVM</span> <span class="param">-ResourceGroupName</span> $rg
+
+foreach ($vm in $vms) {
+  <span class="cmd">Write-Host</span> <span class="val">"Stopping $($vm.Name)..."</span>
+  <span class="cmd">Stop-AzVM</span> <span class="param">-ResourceGroupName</span> $rg <span class="param">-Name</span> $vm.Name <span class="param">-Force</span>
+  <span class="cmd">Write-Host</span> <span class="val">"✓ $($vm.Name) deallocated"</span>
+}
+              </div>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text">Run this every evening during labs. Deallocated VMs don't incur compute charges — you only pay for the managed disk storage (~$2–4/month for a small disk).</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">3</div><div class="step-title">Script 3: Create an Automation Account + Scheduled Runbook</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Automation Accounts → Create → Name: <code>Contoso-Automation</code>. Then go to Runbooks → Create → PowerShell. Paste the stop-VM script above. Publish it, then create a Schedule to run it every weekday at 7 PM. This is fully automated cost management.</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">An automated VM shutdown schedule is something every cloud admin does in real environments. This is a genuine production skill you can describe in interviews.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"How would you automate VM start/stop on a schedule in Azure?"</div>
+        <div class="interview-a">→ "I'd use an Azure Automation Account with a PowerShell runbook. The runbook uses Get-AzVM to find VMs in the target resource group and calls Start-AzVM or Stop-AzVM. I'd attach a Schedule to run it on a defined cadence — for example, stop all non-production VMs at 7 PM weekdays. I've built this in my lab environment for Contoso Corp."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">VM inventory script listing all VMs with status</div>
+        <div class="built-item">Cost-saving stop-all-VMs script for Contoso-RG</div>
+        <div class="built-item">Automation Account with scheduled runbook — hands-free VM shutdown</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/automation/overview" target="_blank">🔗 MS Docs: Azure Automation</a>
+        <a class="ref-link yt" href="https://www.youtube.com/watch?v=Q4rN8JHXuBw" target="_blank">▶ YT: Azure PowerShell</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEK 7 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 7</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">Migration Strategy & Governance</div>
+  </div>
+
+  <!-- LAB 10 -->
+  <div class="lab-card" id="lab-10">
+    <div class="lab-header" onclick="toggleLab(10)">
+      <div class="lab-num" id="lnum-10">L10</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 7 · Migration</div>
+        <div class="lab-title">Explore Azure Migrate + Set Up Governance with Azure Policy</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 60 min</span>
+          <span class="lab-tag tag-level">🟡 Intermediate</span>
+          <span class="lab-tag tag-vmware">vSphere: SRM + vSphere Migration</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-10" onclick="markDone(event,10)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🔁 VMware Comparison</div>
+        <p><strong>Azure Migrate</strong> = the discovery and planning tool for moving VMware workloads. It installs a lightweight appliance on-prem that inventories your VMs, assesses readiness, estimates Azure costs, and replications them. Think of it as the orchestration layer above VMware Converter or vSphere Replication — but cloud-native. <strong>Azure Policy</strong> = Group Policy for cloud resources. Same enforces-at-scale mindset as GPOs in AD.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Steps</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">1</div><div class="step-title">Explore Azure Migrate Project</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Azure Migrate → Create Project. Name: <code>Contoso-Migration</code>. Explore the tools available: Discovery & Assessment, Server Migration, Database Migration. Read through what the VMware appliance does — even without a vSphere environment to connect to, understanding the tooling is interview-valuable.</p>
+              <div class="links-row">
+                <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview" target="_blank">🔗 MS Docs: Azure Migrate</a>
+              </div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">2</div><div class="step-title">Create an Azure Policy: Require Tags on Resource Groups</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Policy → Definitions → Search "Require a tag on resource groups". Assign this policy to your subscription. Set the required tag name to <code>Environment</code>. Now any new resource group created without this tag will be flagged as non-compliant.</p>
+              <div class="code-block">
+Policy:     <span class="val">Require a tag on resource groups</span>
+Scope:      <span class="val">Your Subscription</span>
+Tag Name:   <span class="val">Environment</span>
+Effect:     <span class="val">Deny</span> (blocks creation if tag missing)
+              </div>
+              <div class="tip-box tip"><span class="tip-icon">💡</span><span class="tip-text">Tagging policies are one of the first things an enterprise Azure admin sets up. Tags enable cost attribution, automation filtering, and compliance reporting. This is a real governance skill.</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">3</div><div class="step-title">Set Up a Budget Alert in Cost Management</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Portal → Cost Management → Budgets → Add. Set a $15/month budget alert on your subscription. Set alert thresholds at 80% ($12) and 100% ($15) of budget, with email notifications. This prevents surprise bills during your lab learning.</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">Budget alerts are something you'll configure in every real Azure environment. Knowing how to set them shows financial governance awareness — interviewers value this.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Interview Questions for This Lab</div>
+        <div class="interview-q">"How would you migrate 200 VMware VMs to Azure?"</div>
+        <div class="interview-a">→ "I'd start with Azure Migrate for discovery — deploy the lightweight appliance in vSphere, let it inventory the VMs, and generate an assessment report showing readiness, estimated costs, and right-sizing recommendations. Then I'd plan the migration waves: identify dependencies, prioritize low-risk workloads first. For the actual migration I'd use Azure Migrate's agentless replication for VMware, replicate during business hours, then do a final cutover in a maintenance window. Throughout I'd use Azure Policy and tagging to ensure governance from day one."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You Built</div>
+        <div class="built-item">Azure Migrate project created and explored</div>
+        <div class="built-item">Azure Policy enforcing Environment tag on all resource groups</div>
+        <div class="built-item">Budget alert at $15/month with email notifications</div>
+      </div>
+      <div class="links-row" style="margin-top:16px">
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/governance/policy/overview" target="_blank">🔗 MS Docs: Azure Policy</a>
+        <a class="ref-link" href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets" target="_blank">🔗 MS Docs: Budgets</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEK 8 LABS ── -->
+  <div class="week-divider">
+    <div class="week-divider-badge">WEEK 8</div>
+    <div class="week-divider-line"></div>
+    <div class="week-divider-title">Final Integration Lab — Tell the Full Story</div>
+  </div>
+
+  <!-- LAB 11 -->
+  <div class="lab-card" id="lab-11">
+    <div class="lab-header" onclick="toggleLab(11)">
+      <div class="lab-num" id="lnum-11">L11</div>
+      <div class="lab-header-info">
+        <div class="lab-week-tag">Week 8 · Capstone</div>
+        <div class="lab-title">End-to-End Review: Walk Through Your Entire Contoso Environment</div>
+        <div class="lab-meta">
+          <span class="lab-tag tag-time">⏱ 90 min</span>
+          <span class="lab-tag tag-level">🔵 Capstone</span>
+          <span class="lab-tag tag-vmware">Full vSphere→Azure migration story</span>
+        </div>
+      </div>
+      <button class="lab-done-btn" id="ldone-11" onclick="markDone(event,11)">Mark Done</button>
+      <div class="lab-chevron">›</div>
+    </div>
+    <div class="lab-body">
+      <div class="vmware-box">
+        <div class="vmware-box-title">🎯 What This Lab Is</div>
+        <p>This isn't a new build — it's your final review and storytelling practice. You'll walk through everything you built, document it, and practice explaining it out loud as if you're in a technical interview. This is the most important lab of all 8 weeks.</p>
+      </div>
+      <div class="lab-section">
+        <div class="lab-section-title">Your Checklist — Verify Everything Works</div>
+        <div class="steps">
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">✓</div><div class="step-title">Verify the Full Architecture Is in Place</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Go through each component in the portal and confirm it exists and is configured correctly:</p>
+              <div class="code-block">
+□ <span class="val">Contoso-RG</span>          — Resource Group with all resources
+□ <span class="val">Contoso-VNet</span>         — VNet with web/app/db/bastion subnets
+□ <span class="val">Contoso-Web-NSG</span>      — NSG allowing 80/443 from internet
+□ <span class="val">Contoso-App-NSG</span>      — NSG allowing 8080 from web-subnet only
+□ <span class="val">Contoso-DB-NSG</span>       — NSG allowing 1433 from app-subnet only
+□ <span class="val">Contoso-Web-VM</span>       — Windows VM in web-subnet, no public IP
+□ <span class="val">Azure Bastion</span>         — Secure admin access working
+□ <span class="val">Contoso-RSV</span>          — Recovery Services Vault with backup job
+□ <span class="val">Contoso-LAW</span>          — Log Analytics Workspace with VM connected
+□ <span class="val">Contoso-Automation</span>   — Automation Account with stop-VMs runbook
+□ <span class="val">Azure Policy</span>         — Tag enforcement policy assigned
+□ <span class="val">Budget Alert</span>         — $15 budget with email notification
+              </div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">✓</div><div class="step-title">Record a 5-Minute Walkthrough (Voice Memo or Video)</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">Open your phone's voice recorder. Walk through the portal out loud: "I built a 3-tier Azure environment for Contoso Corp. Let me walk you through it. Starting with networking — we have a VNet with isolated subnets and NSGs enforcing least-privilege traffic rules..." Practice until you can do it confidently in under 5 minutes.</p>
+              <div class="tip-box success"><span class="tip-icon">✅</span><span class="tip-text">Being able to narrate your own project fluently is the #1 interview skill. When they ask "tell me about something you've built" — this is your answer.</span></div>
+            </div>
+          </div>
+          <div class="step" onclick="toggleStep(this)">
+            <div class="step-header"><div class="step-num">✓</div><div class="step-title">Clean Up to Avoid Charges</div><div class="step-toggle">›</div></div>
+            <div class="step-body">
+              <p class="step-desc">When you're done with labs, take screenshots of everything first. Then: Portal → Resource Groups → Contoso-RG → Delete Resource Group. This deletes ALL resources inside in one step — VMs, disks, VNets, NSGs, RSV, everything. Clean and simple.</p>
+              <div class="tip-box warn"><span class="tip-icon">⚠️</span><span class="tip-text">Take screenshots BEFORE deleting! You'll want evidence of what you built for your resume, LinkedIn, and interviews. A before/after architecture diagram is excellent portfolio material.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="interview-box">
+        <div class="interview-box-title">🎤 Your Master Interview Answer</div>
+        <div class="interview-q">"Tell me about an Azure project you've worked on."</div>
+        <div class="interview-a">→ "I built a simulated enterprise migration lab — taking a fictional company called Contoso Corp from VMware on-premises to Azure. I designed a 3-tier VNet with isolated subnets and NSG traffic rules, deployed Windows VMs with no public IPs using Azure Bastion for secure admin access, configured RBAC and Conditional Access for identity, set up Azure Backup and Log Analytics with alerting, and automated VM lifecycle with PowerShell runbooks. I used Azure Policy for governance and Azure Migrate to understand the migration planning process. The whole environment mirrors what I'd do in a real VMware-to-Azure migration — and my 7 years of vSphere experience let me map every Azure concept to something I already knew."</div>
+      </div>
+      <div class="built-box">
+        <div class="built-title">✅ What You've Built Over 8 Weeks</div>
+        <div class="built-item">A complete, documented Azure infrastructure environment</div>
+        <div class="built-item">A fluent technical story you can tell in any interview</div>
+        <div class="built-item">Hands-on experience with 12+ Azure services</div>
+        <div class="built-item">Real understanding of how VMware and Azure compare — your differentiator</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end view-labs -->
+
+<!-- ══════════════════════════════════════════════
+     GLOSSARY VIEW
+══════════════════════════════════════════════ -->
+<div class="view" id="view-glossary">
+  <div style="margin-bottom:24px">
+    <h2 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:8px">VMware → Azure Translation Map</h2>
+    <p style="font-size:13.5px;color:var(--text3);line-height:1.6">Every Azure concept mapped to your existing VMware/Windows knowledge. Read this once a week — the translations will stick faster than memorizing Azure definitions cold.</p>
+  </div>
+  <div class="gloss-grid">
+    <div class="gloss-item"><div class="gloss-term">Azure Subscription</div><div class="gloss-vmware">VMware: vSphere License Boundary</div><div class="gloss-def">Billing and access boundary for all Azure resources. Like a vSphere datacenter license — everything lives inside it.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Resource Group</div><div class="gloss-vmware">VMware: vCenter Folder / Tag Category</div><div class="gloss-def">Logical container for related resources. Group by project, environment, or app. Delete the RG = delete everything inside.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Region</div><div class="gloss-vmware">VMware: Physical Datacenter Site</div><div class="gloss-def">A geographic location with multiple datacenters. East US, West Europe, etc. Choose the region closest to your users.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Availability Zone</div><div class="gloss-vmware">VMware: Separate ESXi Cluster / Rack</div><div class="gloss-def">Physically separate datacenter within a region. VMs in different AZs survive datacenter-level failures — like spreading VMs across HA clusters in different racks.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Virtual Network (VNet)</div><div class="gloss-vmware">VMware: vSphere Distributed Switch (VDS)</div><div class="gloss-def">Software-defined network in Azure. Subnets = port groups. IP address space = VLAN addressing plan.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Network Security Group</div><div class="gloss-vmware">VMware: Distributed Firewall (NSX-T DFW)</div><div class="gloss-def">Stateful Layer 4 firewall rules at subnet or NIC level. Allow/deny by port, protocol, source IP. Same as DFW rules on a port group.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Bastion</div><div class="gloss-vmware">VMware: Jump VM / SSL VPN</div><div class="gloss-def">Managed browser-based RDP/SSH. No public IP needed on VMs. No VPN client. Secure admin access through the Azure portal.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure VM</div><div class="gloss-vmware">VMware: Virtual Machine on ESXi</div><div class="gloss-def">Compute instance running on Microsoft hypervisors. You choose size (CPU/RAM), image (OS), and disk. No hypervisor management — Azure handles that.</div></div>
+    <div class="gloss-item"><div class="gloss-term">VM Size (B2s, D4s)</div><div class="gloss-vmware">VMware: VM Hardware Profile</div><div class="gloss-def">Pre-defined CPU/RAM/temp storage combinations. B-series = burstable (good for dev/test). D-series = general purpose production. Like choosing a VM profile in vSphere.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Managed Disk</div><div class="gloss-vmware">VMware: VMDK on vSAN / NFS datastore</div><div class="gloss-def">Azure-managed VM disk. No storage admin needed — Azure handles replication, snapshots, encryption. Premium SSD = flash-backed vSAN.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Availability Set</div><div class="gloss-vmware">VMware: VM Anti-Affinity Rules</div><div class="gloss-def">Ensures VMs are spread across separate fault and update domains. Like vSphere anti-affinity rules that prevent two VMs landing on the same host.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Site Recovery</div><div class="gloss-vmware">VMware: Site Recovery Manager (SRM)</div><div class="gloss-def">DR orchestration tool. Replicates VMs to another region and automates failover. Same workflow as SRM — define recovery plan, test failover, execute cutover.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Backup (RSV)</div><div class="gloss-vmware">VMware: Veeam / Commvault</div><div class="gloss-def">Agent-based or agentless VM backup to a Recovery Services Vault. Policy-driven retention. File-level and full-VM restore. The RSV = Veeam backup repository.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Active Directory</div><div class="gloss-vmware">Windows: Active Directory Domain Services</div><div class="gloss-def">Cloud identity platform. No domain controllers to manage. Users, groups, MFA, SSO, app registrations. On-prem AD syncs to Azure AD via Azure AD Connect.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure RBAC</div><div class="gloss-vmware">VMware: vSphere Roles & Permissions</div><div class="gloss-def">Assign built-in or custom roles to users/groups at subscription, RG, or resource level. Same least-privilege model as vSphere object-level permissions.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Conditional Access</div><div class="gloss-vmware">Windows: NPS Network Policy + 2FA</div><div class="gloss-def">Context-aware access policies. Require MFA only for admins, or only from outside trusted networks. Far more granular than anything available in on-prem AD.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Monitor</div><div class="gloss-vmware">VMware: vRealize Operations (vROps)</div><div class="gloss-def">Platform-wide monitoring: metrics, logs, alerts, dashboards. Ingests data from all Azure services. Like vROps but covers everything, not just compute.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Log Analytics (KQL)</div><div class="gloss-vmware">Windows: Event Viewer + Splunk/SIEM</div><div class="gloss-def">Centralized log repository with query language (KQL). Query VM events, performance, security logs across hundreds of machines. Like a cloud-native SIEM lite.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Policy</div><div class="gloss-vmware">Windows: Group Policy Objects (GPO)</div><div class="gloss-def">Enforces rules at scale across your Azure environment. Deny non-compliant resources, audit configurations, enforce tagging. Same enforce-at-scale mindset as GPOs.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Migrate</div><div class="gloss-vmware">VMware: vSphere Replication + Converter</div><div class="gloss-def">End-to-end migration tool. Discovers on-prem VMs, assesses readiness, right-sizes, replicates, and orchestrates cutover. The intelligent layer above plain vSphere replication.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Automation</div><div class="gloss-vmware">VMware: PowerCLI + Windows Task Scheduler</div><div class="gloss-def">Cloud-native runbook execution. Schedule PowerShell scripts without a local server. Like Task Scheduler in the cloud — reliable, logged, and manageable from the portal.</div></div>
+    <div class="gloss-item"><div class="gloss-term">Azure Files (SMB)</div><div class="gloss-vmware">Windows: File Server / DFS</div><div class="gloss-def">Fully managed SMB file share in the cloud. Mount it on Windows VMs exactly like a UNC path. Replaces on-prem file servers with zero infrastructure management.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     CHEATSHEET VIEW
+══════════════════════════════════════════════ -->
+<div class="view" id="view-cheatsheet">
+  <div style="margin-bottom:24px">
+    <h2 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:8px">⚡ PowerShell Command Cheatsheet</h2>
+    <p style="font-size:13.5px;color:var(--text3)">The commands you'll actually use as an Azure admin. All runnable in Azure Cloud Shell — no local install needed.</p>
+  </div>
+
+  <div class="cheat-section">
+    <div class="cheat-title"><span>🖥️</span> Virtual Machine Commands</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <table class="cmd-table" style="width:100%">
+        <thead><tr><th>Command</th><th>What it does</th><th>VMware Equivalent</th></tr></thead>
+        <tbody>
+          <tr><td class="cmd-cell">Get-AzVM -Status</td><td class="desc-cell">List all VMs with power state</td><td class="vmw-cell">Get-VM | Get-VMGuest</td></tr>
+          <tr><td class="cmd-cell">Start-AzVM -RG $rg -Name $vm</td><td class="desc-cell">Power on a VM</td><td class="vmw-cell">Start-VM</td></tr>
+          <tr><td class="cmd-cell">Stop-AzVM -RG $rg -Name $vm -Force</td><td class="desc-cell">Deallocate VM (stops billing)</td><td class="vmw-cell">Stop-VM -Confirm:$false</td></tr>
+          <tr><td class="cmd-cell">Restart-AzVM -RG $rg -Name $vm</td><td class="desc-cell">Restart a VM</td><td class="vmw-cell">Restart-VMGuest</td></tr>
+          <tr><td class="cmd-cell">Get-AzVM -RG "Contoso-RG"</td><td class="desc-cell">List VMs in a resource group</td><td class="vmw-cell">Get-VM -Location datacenter</td></tr>
+          <tr><td class="cmd-cell">Remove-AzVM -RG $rg -Name $vm -Force</td><td class="desc-cell">Delete a VM</td><td class="vmw-cell">Remove-VM -DeleteFromDisk</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cheat-section">
+    <div class="cheat-title"><span>🌐</span> Networking Commands</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <table class="cmd-table">
+        <thead><tr><th>Command</th><th>What it does</th><th>VMware Equivalent</th></tr></thead>
+        <tbody>
+          <tr><td class="cmd-cell">Get-AzVirtualNetwork</td><td class="desc-cell">List all VNets</td><td class="vmw-cell">Get-VDSwitch</td></tr>
+          <tr><td class="cmd-cell">Get-AzNetworkSecurityGroup</td><td class="desc-cell">List all NSGs</td><td class="vmw-cell">Get-NsxtFirewallSection</td></tr>
+          <tr><td class="cmd-cell">Get-AzPublicIpAddress</td><td class="desc-cell">List all public IPs in subscription</td><td class="vmw-cell">Get-VM | Select ExternalIP</td></tr>
+          <tr><td class="cmd-cell">Get-AzNetworkInterface</td><td class="desc-cell">List all network interfaces</td><td class="vmw-cell">Get-NetworkAdapter</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cheat-section">
+    <div class="cheat-title"><span>👤</span> Identity Commands</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <table class="cmd-table">
+        <thead><tr><th>Command</th><th>What it does</th><th>On-Prem Equivalent</th></tr></thead>
+        <tbody>
+          <tr><td class="cmd-cell">Get-AzADUser</td><td class="desc-cell">List Azure AD users</td><td class="vmw-cell">Get-ADUser -Filter *</td></tr>
+          <tr><td class="cmd-cell">Get-AzRoleAssignment -RG "Contoso-RG"</td><td class="desc-cell">List RBAC assignments on an RG</td><td class="vmw-cell">Get-ACL on vCenter object</td></tr>
+          <tr><td class="cmd-cell">New-AzRoleAssignment -SignIn $upn -RoleDefinitionName "Contributor" -ResourceGroupName $rg</td><td class="desc-cell">Assign a role to a user</td><td class="vmw-cell">Set-VIPermission</td></tr>
+          <tr><td class="cmd-cell">Remove-AzRoleAssignment ...</td><td class="desc-cell">Remove a role assignment</td><td class="vmw-cell">Remove-VIPermission</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cheat-section">
+    <div class="cheat-title"><span>💾</span> Storage Commands</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <table class="cmd-table">
+        <thead><tr><th>Command</th><th>What it does</th><th>On-Prem Equivalent</th></tr></thead>
+        <tbody>
+          <tr><td class="cmd-cell">Get-AzStorageAccount</td><td class="desc-cell">List storage accounts</td><td class="vmw-cell">Get-Datastore</td></tr>
+          <tr><td class="cmd-cell">Get-AzDisk</td><td class="desc-cell">List managed disks</td><td class="vmw-cell">Get-HardDisk</td></tr>
+          <tr><td class="cmd-cell">New-AzSnapshotConfig + New-AzSnapshot</td><td class="desc-cell">Take a disk snapshot</td><td class="vmw-cell">New-Snapshot</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cheat-section">
+    <div class="cheat-title"><span>📊</span> Useful KQL Queries (Log Analytics)</div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px">
+      <div class="code-block">
+<span class="comment">// VM Heartbeat — check all agents reporting</span>
+<span class="cmd">Heartbeat</span>
+| <span class="cmd">summarize</span> LastHeartbeat=<span class="cmd">max</span>(TimeGenerated) by Computer
+| <span class="cmd">where</span> LastHeartbeat &lt; ago(<span class="val">5m</span>)
+
+<span class="comment">// Failed logins in last 24 hours</span>
+<span class="cmd">SecurityEvent</span>
+| <span class="cmd">where</span> EventID == <span class="val">4625</span>
+| <span class="cmd">summarize</span> FailedLogins=<span class="cmd">count</span>() by Account, Computer
+| <span class="cmd">order by</span> FailedLogins <span class="cmd">desc</span>
+
+<span class="comment">// VM CPU % over last hour</span>
+<span class="cmd">Perf</span>
+| <span class="cmd">where</span> CounterName == <span class="val">"% Processor Time"</span>
+| <span class="cmd">where</span> TimeGenerated &gt; ago(<span class="val">1h</span>)
+| <span class="cmd">summarize</span> AvgCPU=<span class="cmd">avg</span>(CounterValue) by Computer, bin(TimeGenerated, <span class="val">5m</span>)
+
+<span class="comment">// All Azure activity in last 24h</span>
+<span class="cmd">AzureActivity</span>
+| <span class="cmd">where</span> TimeGenerated &gt; ago(<span class="val">24h</span>)
+| <span class="cmd">summarize</span> Operations=<span class="cmd">count</span>() by Caller, OperationNameValue
+| <span class="cmd">order by</span> Operations <span class="cmd">desc</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     INTERVIEW VIEW
+══════════════════════════════════════════════ -->
+<div class="view" id="view-interview">
+  <div style="margin-bottom:24px">
+    <h2 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:8px">🎤 Interview Answer Bank</h2>
+    <p style="font-size:13.5px;color:var(--text3)">Model answers for the most common Azure admin interview questions — framed from your infrastructure background. Read these, adapt them in your own words, and practice out loud.</p>
+  </div>
+
+  <div id="iq-container"></div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+const DONE_KEY = 'azure-labs-done-v1';
+let labsDone = {};
+try { labsDone = JSON.parse(localStorage.getItem(DONE_KEY)||'{}'); } catch {}
+
+const TOTAL_LABS = 11;
+
+function saveDone() { try { localStorage.setItem(DONE_KEY, JSON.stringify(labsDone)); } catch {} }
+
+function toggleLab(n) {
+  const card = document.getElementById('lab-'+n);
+  card.classList.toggle('open');
+}
+
+function toggleStep(el) { el.classList.toggle('open'); }
+
+function markDone(e, n) {
+  e.stopPropagation();
+  labsDone[n] = !labsDone[n];
+  saveDone();
+  const card = document.getElementById('lab-'+n);
+  const btn = document.getElementById('ldone-'+n);
+  const num = document.getElementById('lnum-'+n);
+  card.classList.toggle('done', !!labsDone[n]);
+  btn.textContent = labsDone[n] ? '✓ Done' : 'Mark Done';
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = Object.values(labsDone).filter(Boolean).length;
+  const pct = Math.round((done / TOTAL_LABS) * 100);
+  document.getElementById('lab-count').textContent = done + ' / ' + TOTAL_LABS;
+  document.getElementById('lab-bar').style.width = pct + '%';
+}
+
+function initDoneState() {
+  for (let n = 1; n <= TOTAL_LABS; n++) {
+    if (labsDone[n]) {
+      const card = document.getElementById('lab-'+n);
+      const btn = document.getElementById('ldone-'+n);
+      if (card) card.classList.add('done');
+      if (btn) btn.textContent = '✓ Done';
+    }
+  }
+  updateProgress();
+}
+
+function showView(key, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+key).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── INTERVIEW QUESTIONS DATA ──
+const iqs = [
+  {
+    q: "Tell me about yourself.",
+    a: "I have 7 years of experience as a VMware and Windows Administrator in enterprise environments — managing vSphere clusters, Windows Server infrastructure, AD, and production support at scale. I'm now transitioning into Azure cloud infrastructure roles because cloud is where enterprise infrastructure is going, and my on-prem foundation gives me a depth of understanding that cloud-only candidates don't have. I've been doing structured hands-on Azure labs for the past 2 months and I'm targeting the AZ-104 certification.",
+    tag: "Opening"
+  },
+  {
+    q: "Why are you transitioning to cloud?",
+    a: "Cloud isn't a reinvention of my career — it's an evolution. Everything I've done in vSphere maps directly to Azure: VM management, network segmentation, identity, backup, DR. The difference is the tooling and the API-driven approach. I want to work at the scale and with the automation capabilities that cloud enables, while my infrastructure instincts help me make better architectural decisions than engineers who learned cloud first.",
+    tag: "Career Story"
+  },
+  {
+    q: "What is a Virtual Network in Azure and how does it compare to what you know?",
+    a: "A VNet is Azure's software-defined network — it's similar to a vSphere Distributed Switch. You define an address space, carve out subnets the way you'd create port groups, and attach Network Security Groups to control traffic — which is equivalent to Distributed Firewall rules in NSX. The mental model is the same: isolate tiers, control east-west traffic, restrict north-south at the boundary.",
+    tag: "Networking"
+  },
+  {
+    q: "What's the difference between an NSG and Azure Firewall?",
+    a: "An NSG is a Layer 4 stateful firewall applied at the subnet or NIC level — it controls traffic by port, protocol, and source/destination IP. It's the first line of defense and covers most segmentation needs. Azure Firewall is a fully managed Layer 4/7 firewall service with threat intelligence, FQDN filtering, and centralized policy management — it's for hub-and-spoke architectures where you need enterprise-grade perimeter control. In smaller environments NSGs are sufficient. For enterprise with multiple VNets and strict compliance requirements, Azure Firewall adds the management plane.",
+    tag: "Networking"
+  },
+  {
+    q: "How would you migrate 200 VMware VMs to Azure?",
+    a: "I'd use Azure Migrate as the orchestration platform. First, deploy the Azure Migrate appliance on-prem to discover and inventory the VMware environment — it collects VM sizing, dependencies, and storage data. Then run an assessment to get right-sizing recommendations and cost estimates. Next, plan migration waves: group VMs by application dependency, start with low-risk non-critical workloads, validate in Azure, then progressively migrate production. Use agentless replication for VMware, do test failovers, then execute cutover in a maintenance window. Throughout, Azure Policy and tagging ensure governance from day one.",
+    tag: "Migration"
+  },
+  {
+    q: "What is RBAC and how would you use it to give a developer access to one resource group?",
+    a: "RBAC is Azure's role-based access control system. You assign a built-in or custom role to a user or group at a specific scope — subscription, resource group, or individual resource. For a developer who needs access to only one resource group, I'd assign the Contributor role at the resource group scope — not the subscription level. This gives them full rights inside that RG to create and manage resources, but zero access to anything else in the subscription. It's the same principle as assigning a vSphere role on a specific folder rather than at the vCenter root.",
+    tag: "Identity"
+  },
+  {
+    q: "What's the difference between Azure AD and on-premises Active Directory?",
+    a: "On-prem AD is Kerberos/LDAP-based, designed for domain-joined Windows machines on a corporate network. Azure AD is a cloud identity platform using modern protocols like OAuth2, SAML, and OpenID Connect — designed for internet-facing SaaS apps and cloud resources. Azure AD doesn't have domain controllers to patch or OUs in the traditional sense. Key additions in Azure AD: Conditional Access, MFA per user or context, seamless SSO for thousands of SaaS apps, and Managed Identities for resources. They can coexist via Azure AD Connect — which is how most enterprises run hybrid identity.",
+    tag: "Identity"
+  },
+  {
+    q: "How would you troubleshoot a VM that's showing high CPU in Azure?",
+    a: "I'd start in Azure Monitor — check the CPU metric chart on the VM, look at the trend to determine if it's a spike or sustained. Then I'd RDP in via Bastion and check Task Manager or Process Explorer to identify the process consuming CPU. In parallel, I'd query Log Analytics for any performance counter data or events around the same time window. If it's a sustained issue I'd consider resizing the VM to a larger SKU, scaling horizontally if it's a web tier, or investigating whether an application or runaway process needs to be addressed. Same diagnostic flow as vROps + vCenter performance charts + RDP — just different tools.",
+    tag: "Troubleshooting"
+  },
+  {
+    q: "What is Azure Backup and how is it different from VM snapshots?",
+    a: "A VM snapshot is a point-in-time copy of the disk stored in the same storage account as the VM — fast for rollback but not a real backup strategy since it fails with the same storage. Azure Backup stores recovery points in a Recovery Services Vault, which is separate storage that can be geo-redundant. It supports retention policies, incremental backups, file-level restore, and application-consistent snapshots using VSS. I always tell people: snapshots are for change control, backup is for disaster recovery. Same distinction I applied with VMware snapshots versus Veeam.",
+    tag: "Backup"
+  },
+  {
+    q: "How do you keep costs under control in Azure?",
+    a: "Several layers: first, right-size VMs — I use Azure Advisor recommendations and Monitor metrics to identify over-provisioned VMs. Second, shutdown non-production VMs outside business hours — I've automated this with Azure Automation runbooks on a schedule. Third, use Reserved Instances for predictable production workloads — 1-3 year reservations save 40-70% versus pay-as-you-go. Fourth, set budget alerts in Cost Management so spending anomalies surface immediately. Fifth, enforce tagging with Azure Policy so every resource is attributable to a cost center.",
+    tag: "Cost Management"
+  },
+];
+
+function buildInterviewView() {
+  const container = document.getElementById('iq-container');
+  const tags = [...new Set(iqs.map(q => q.tag))];
+  
+  tags.forEach(tag => {
+    const tagItems = iqs.filter(q => q.tag === tag);
+    const section = document.createElement('div');
+    section.style.marginBottom = '28px';
+    section.innerHTML = `<div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--text4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px"><span style="background:var(--bg4);padding:2px 8px;border-radius:4px;color:var(--cyan);border:1px solid var(--border2)">${tag}</span><div style="flex:1;height:1px;background:var(--border)"></div></div>`;
+    
+    tagItems.forEach((item, i) => {
+      const id = `iq-${tag}-${i}`;
+      const card = document.createElement('div');
+      card.style.cssText = 'background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden';
+      card.innerHTML = `
+        <div onclick="this.parentElement.classList.toggle('open')" style="padding:16px 18px;cursor:pointer;display:flex;align-items:flex-start;gap:12px;user-select:none">
+          <div style="color:var(--amber);font-size:16px;flex-shrink:0;margin-top:1px">?</div>
+          <div style="flex:1;font-size:14px;font-weight:700;color:var(--text);line-height:1.4">${item.q}</div>
+          <div class="step-toggle" style="color:var(--text4);font-size:18px;flex-shrink:0;transition:transform .2s">›</div>
+        </div>
+        <div class="iq-body" style="display:none;padding:0 18px 18px 46px">
+          <div style="background:var(--amber-dim);border:1px solid rgba(255,179,0,.15);border-left:3px solid var(--amber);border-radius:8px;padding:14px 16px;font-size:13.5px;color:var(--text2);line-height:1.7;font-style:italic">${item.a}</div>
+        </div>
+      `;
+      card.querySelector('div').addEventListener('click', function() {
+        const body = card.querySelector('.iq-body');
+        const chev = card.querySelector('.step-toggle');
+        const isOpen = body.style.display === 'block';
+        body.style.display = isOpen ? 'none' : 'block';
+        chev.style.transform = isOpen ? 'none' : 'rotate(90deg)';
+      });
+      section.appendChild(card);
+    });
+    container.appendChild(section);
+  });
+}
+
+initDoneState();
+buildInterviewView();
+</script>
+</body>
+</html>
